@@ -1,0 +1,15 @@
+{
+  "mulai": "2026-12-01T02:39:23+07:00",
+  "selesai": "2026-12-01T02:39:30+07:00",
+  "durasi_detik": 7.0,
+  "python": "3.12.13",
+  "opencv": "5.0.0",
+  "numpy": "2.5.4",
+  "platform": "Linux-7.2.15-arch1-1-x86_64-with-glibc2.44",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+  "cpu_logical": 12,
+  "workers": 1,
+  "skenario": "e6",
+  "data": "citra asli data penyetelan",
+  "best_config_dibuat": "2026-12-01T01:14:28+07:00"
+}

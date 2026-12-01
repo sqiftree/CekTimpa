@@ -1,0 +1,147 @@
+{
+  "mulai": "2026-12-01T00:46:15+07:00",
+  "selesai": "2026-12-01T01:14:28+07:00",
+  "durasi_detik": 1692.7,
+  "python": "3.12.13",
+  "opencv": "5.0.0",
+  "numpy": "2.5.4",
+  "platform": "Linux-7.2.15-arch1-1-x86_64-with-glibc2.44",
+  "cpu": "12th Gen Intel(R) Core(TM) i5-12450HX",
+  "cpu_logical": 12,
+  "workers": 4,
+  "perkiraan_waktu": {
+    "penyetelan_jam": 0.48,
+    "pengujian_jam": 2.34,
+    "total_jam": 2.82,
+    "workers": 4,
+    "catatan": "pengujian memakai B terlama (belum tahu B terpilih), jadi batas atas"
+  },
+  "waktu_bagian_detik": {
+    "grid_blok_detik": 916.610551,
+    "tau0_detik": 409.820237,
+    "sift_detik": 162.251552
+  },
+  "verifikasi_jalur_cepat": [
+    {
+      "set": "170",
+      "label": 1,
+      "metode": "A",
+      "piksel_berbeda": 0,
+      "piksel_mask_asli": 0,
+      "identik": true,
+      "detik_asli": 3.05,
+      "detik_cepat": 0.85
+    },
+    {
+      "set": "036",
+      "label": 1,
+      "metode": "A",
+      "piksel_berbeda": 0,
+      "piksel_mask_asli": 2632,
+      "identik": true,
+      "detik_asli": 3.82,
+      "detik_cepat": 1.0
+    },
+    {
+      "set": "101",
+      "label": 0,
+      "metode": "A",
+      "piksel_berbeda": 0,
+      "piksel_mask_asli": 0,
+      "identik": true,
+      "detik_asli": 4.0,
+      "detik_cepat": 0.94
+    },
+    {
+      "set": "118",
+      "label": 0,
+      "metode": "A",
+      "piksel_berbeda": 0,
+      "piksel_mask_asli": 0,
+      "identik": true,
+      "detik_asli": 6.47,
+      "detik_cepat": 1.43
+    },
+    {
+      "set": "166",
+      "label": 1,
+      "metode": "GS",
+      "piksel_berbeda": 0,
+      "piksel_mask_asli": 0,
+      "identik": true,
+      "detik_asli": 5.67,
+      "detik_cepat": 2.89
+    },
+    {
+      "set": "090",
+      "label": 0,
+      "metode": "GS",
+      "piksel_berbeda": 0,
+      "piksel_mask_asli": 0,
+      "identik": true,
+      "detik_asli": 5.74,
+      "detik_cepat": 2.9
+    },
+    {
+      "set": "098",
+      "label": 1,
+      "metode": "DCT",
+      "piksel_berbeda": 0,
+      "piksel_mask_asli": 0,
+      "identik": true,
+      "detik_asli": 3.92,
+      "detik_cepat": 1.33
+    },
+    {
+      "set": "039",
+      "label": 1,
+      "metode": "GS",
+      "piksel_berbeda": 0,
+      "piksel_mask_asli": 5356,
+      "identik": true,
+      "detik_asli": 8.45,
+      "detik_cepat": 4.58
+    },
+    {
+      "set": "103",
+      "label": 0,
+      "metode": "DCT",
+      "piksel_berbeda": 0,
+      "piksel_mask_asli": 0,
+      "identik": true,
+      "detik_asli": 4.28,
+      "detik_cepat": 1.33
+    },
+    {
+      "set": "036",
+      "label": 0,
+      "metode": "GS",
+      "piksel_berbeda": 0,
+      "piksel_mask_asli": 0,
+      "identik": true,
+      "detik_asli": 9.16,
+      "detik_cepat": 3.66
+    },
+    {
+      "set": "034",
+      "label": 0,
+      "metode": "DCT",
+      "piksel_berbeda": 0,
+      "piksel_mask_asli": 2521,
+      "identik": true,
+      "detik_asli": 5.04,
+      "detik_cepat": 1.14
+    },
+    {
+      "set": "054",
+      "label": 1,
+      "metode": "DCT",
+      "piksel_berbeda": 0,
+      "piksel_mask_asli": 0,
+      "identik": true,
+      "detik_asli": 6.83,
+      "detik_cepat": 1.63
+    }
+  ],
+  "n_citra": 280
+}

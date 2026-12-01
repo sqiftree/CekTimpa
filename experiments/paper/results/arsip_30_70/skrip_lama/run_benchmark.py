@@ -1,18 +1,3 @@
-"""Eksperimen utama paper: SIFT vs fitur spasial (A, B) vs fitur frekuensi (DCT).
-
-Contoh (uji cepat, data sintetis):
-    python -m experiments.paper.run_benchmark --dataset synthetic --n-sources 6 \
-        --scenarios e1,e3 --subset all --workers 2 --output experiments/paper/results/smoke.csv
-
-Contoh (CoMoFoD, subset tuning dulu, lalu bekukan parameter dan jalankan subset test):
-    python -m experiments.paper.run_benchmark --dataset comofod --data-dir experiments/paper/data \
-        --scenarios e2 --subset tune --output experiments/paper/results/e2_tune.csv
-    python -m experiments.paper.run_benchmark --dataset comofod --data-dir experiments/paper/data \
-        --scenarios e1,e3,e4,e5 --subset test --output experiments/paper/results/main_test.csv
-
-Satu baris CSV = satu (citra, kondisi, metode). Ground truth hanya dipakai setelah
-deteksi untuk metrik. Hasil pada data sintetis BUKAN estimasi akurasi foto nyata.
-"""
 from __future__ import annotations
 
 import argparse

@@ -1,0 +1,26 @@
+\begin{table}[t]
+\centering
+\caption{Parameter akhir dan dasarnya.}
+\label{tab:parameter}
+\begin{tabular}{lllllp{6cm}}
+\toprule
+Parameter & A & GS & DCT & SIFT & Dasar \\
+\midrule
+Ukuran blok B & 8 & 8 & 16 & – & Kandidat {8, 16}: 16 (Christlein, Tuba, Wandji), 8 (Kaplan); disetel tahap 1 \\
+Langkah geser s & 1 & 1 & 1 & – & Christlein, Wandji (s = 1); tetap \\
+Ambang suara T & 20 & 20 & 9 & – & Kandidat {⌈(B+2)/2⌉, B+2, 2(B+2)} dari Wandji Ts = b + 2; disetel tahap 1 \\
+Jarak minimum d\_min (px) & 50 & 50 & 50 & 50 & Kandidat {2B (Wandji T2 = 2b), 50 (Christlein)}; disetel tahap 2; SIFT ikut metode blok \\
+Jumlah pembanding K & 8 & 8 & 16 & – & Wandji Tn = b; tetap K = B \\
+Ambang jarak fitur ε & 4,710 & 3,570 & 0,598 & – & Kandidat persentil 50/90/99 jarak fitur blok sama di bawah derau σ = 2 (analisis awal); disetel tahap 2 \\
+Ambang simpangan baku τ\_σ & 2,8 & 2,8 & 3,9 & – & Kandidat {0, persentil 10 σ\_X blok penyetelan}; konsep Christlein; disetel tahap 2 \\
+Luas minimum A\_min (px) & 300 & 300 & 300 & 300 & Di bawah komponen ground truth terkecil (320 px) pada data penyetelan; tetap \\
+Ukuran fitur J, κ, n & J = 4 & κ = 4 & n = 16 & – & Semua fitur berdimensi 16 agar satu skala ε adil; tetap \\
+σ kernel GS & – & 1,0 & – & – & Tidak ada acuan; tetap (keterbatasan) \\
+Pencocokan & lexsort & lexsort & lexsort & FLANN & Wandji, Kaplan (lexsort); Muja \& Lowe (FLANN) \\
+Uji rasio r & – & – & – & 0,6 & Kandidat {0,6; 0,7; 0,8} di sekitar Lowe 0,8; disetel \\
+Inlier minimum & – & – & – & 10 & Kandidat {4, 6, 10}; disetel \\
+Lapisan per oktaf, σ SIFT & – & – & – & 3; 1,6 & Lowe; tetap \\
+Ambang kontras, ambang tepi & – & – & – & 0,015; 8 & Lebih longgar dari bawaan OpenCV (0,04; 10) agar keypoint muncul di daerah berkontras rendah (Christlein); tetap \\
+\bottomrule
+\end{tabular}
+\end{table}

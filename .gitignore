@@ -94,3 +94,6 @@ experiments/paper/results/*smoke*.csv
 KERANGKA_PROJEK_CekTimpa.md
 SKILL_cektimpa-pcd.md
 .agents/
+
+# lapisan eksperimen paper (aturan lib/ di atas untuk paket Python)
+!experiments/paper/lib/

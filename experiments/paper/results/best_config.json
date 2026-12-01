@@ -1,48 +1,52 @@
 {
-  "SIFT": {
-    "ratio_threshold": 0.7,
-    "d_min": 30,
-    "min_inliers": 4,
-    "area_min": 100
-  },
+  "dibuat": "2026-12-01T01:14:28+07:00",
+  "kriteria": "F1 piksel gabungan pada 140 set penyetelan (palsu + asli)",
   "A": {
     "block_size": 8,
-    "stride": 1,
-    "d_min": 30,
-    "threshold_t": 5,
-    "area_min": 100,
-    "min_std": 2.0,
-    "eps": 1.0,
-    "shift_tol": 1,
-    "match_method": "lexsort",
-    "feature": "A",
-    "g_sub": 4
+    "threshold_t": 20,
+    "d_min": 50,
+    "eps": 4.71,
+    "min_std": 2.8,
+    "area_min": 300
   },
-  "B": {
+  "GS": {
     "block_size": 8,
-    "stride": 1,
-    "d_min": 30,
-    "threshold_t": 5,
-    "area_min": 100,
-    "min_std": 2.0,
-    "eps": 1.0,
-    "shift_tol": 1,
-    "match_method": "lexsort",
-    "feature": "B",
-    "gaussian_sigma": 1.0,
-    "g_samples": 4
+    "threshold_t": 20,
+    "d_min": 50,
+    "eps": 3.57,
+    "min_std": 2.8,
+    "area_min": 300
   },
   "DCT": {
-    "block_size": 8,
-    "stride": 1,
-    "d_min": 30,
-    "threshold_t": 5,
-    "area_min": 100,
-    "min_std": 2.0,
-    "eps": 1.0,
-    "shift_tol": 1,
-    "match_method": "lexsort",
-    "feature": "DCT",
-    "n_coeffs": 16
+    "block_size": 16,
+    "threshold_t": 9,
+    "d_min": 50,
+    "eps": 0.598,
+    "min_std": 3.9,
+    "area_min": 300
+  },
+  "SIFT": {
+    "ratio_threshold": 0.6,
+    "min_inliers": 10,
+    "d_min": 50,
+    "area_min": 300
+  },
+  "tetap": {
+    "blok": {
+      "stride": 1,
+      "window": "= block_size (Wandji Tn = b)",
+      "match_method": "lexsort",
+      "shift_tol": 1,
+      "g_sub": 4,
+      "g_samples": 4,
+      "n_coeffs": 16,
+      "gaussian_sigma": 1.0
+    },
+    "sift": {
+      "contrast_threshold": 0.015,
+      "edge_threshold": 8.0,
+      "n_octave_layers": 3,
+      "sigma": 1.6
+    }
   }
 }
