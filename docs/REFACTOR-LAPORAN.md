@@ -15,7 +15,7 @@ sebelum refactor (uji emas). Satu perbaikan non-algoritmik (impor `numpy` yang h
 | Docstring bahasa Indonesia, type hint fungsi publik | Selesai. Atas permintaan pengguna, docstring dipangkas menjadi satu baris (tanpa paragraf dan Args/Returns) |
 | Rujukan literatur dan persamaan paper di docstring | Selesai, sebagai baris `Rujukan:` berisi label `\label{eq:...}`/`sec:...` dari `docs/paper/main.tex` dan literatur |
 | `README.md`, `docs/PARAMETER.md`, `docs/APLIKASI.md`, arsip README lama | Selesai |
-| `docs/PETA-PAPER-KODE.md` | Sisi kode lengkap; kolom nomor bagian dan persamaan belum diisi |
+| `docs/PETA-PAPER-KODE.md` | Selesai: bagian, nomor dan label persamaan dari `main.tex` |
 | Perbandingan 5 citra uji dengan `e1.csv` | Selesai; lihat bagian di bawah |
 
 ## Daftar commit
@@ -188,7 +188,10 @@ Tidak ada yang diperbaiki di bagian ini; semuanya menunggu keputusan pengguna.
 9. **Dua implementasi urutan zigzag** (`feature_dct._zigzag_order` dan
    `feature_dct_bilateral.get_zigzag_indices`). Sudah dicek menghasilkan urutan yang sama untuk B = 1
    sampai 32, jadi bisa disatukan tanpa mengubah hasil.
-10. **Jalur cepat penyetelan** di `experiments/paper/lib/runner.py` (`block_candidates`,
+10. **Syarat RANSAC yang tidak disebut paper.** `_is_spread_out()` juga menolak model yang inliernya
+    menempati kurang dari `min_inliers` lokasi berbeda (grid 2 piksel). Bagian III-G paper hanya menyebut
+    syarat nilai eigen ≥ 4 px².
+11. **Jalur cepat penyetelan** di `experiments/paper/lib/runner.py` (`block_candidates`,
     `mask_from_candidates`) menyalin logika `lexsort` dan `shift_voting`. Perubahan algoritma di `src/`
     nanti harus ikut diterapkan di sana; `verify_fast_path` memeriksa kesetaraannya.
 
@@ -214,7 +217,7 @@ tingkat fungsi.
 ## Pertanyaan yang menunggu jawaban
 
 1. **Paper.** `docs/paper/main.tex` sekarang ada secara lokal tetapi belum di-commit. Label persamaannya
-   sudah dirujuk di docstring. Kolom `?` di `docs/PETA-PAPER-KODE.md` belum diisi. Menurut urutan caption,
+   sudah dirujuk di docstring dan `docs/PETA-PAPER-KODE.md`. Menurut urutan caption,
    tabel parameter adalah Tabel IV (sesuai `REFACTOR.md`; `EXPERIMENT.md` §8 menyebut Tabel III).
 2. **Temuan 1 (RNG SIFT).** Perlu seed per job di lapisan eksperimen dan run ulang SIFT?
 3. **Temuan 2, 4, 5.** Sudah dicek terhadap `main.tex`: paper menulis filter d_min sebelum uji rasio
@@ -226,3 +229,5 @@ tingkat fungsi.
 5. **Modul yang tidak dipakai paper.** Tetap seperti sekarang, atau nanti dipindah ke `src/extras/`?
 6. **Berkas yang tidak di-commit:** `REFACTOR.md` dan `experiments/paper/results/paket_hasil_70_30.zip`
    dibiarkan untracked. Perlu di-commit?
+7. **Temuan 10.** Tambahkan syarat jumlah lokasi berbeda ke Bagian III-G paper, atau biarkan karena
+   pengaruhnya kecil? Kodenya tidak diubah.
