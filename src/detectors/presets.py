@@ -1,10 +1,43 @@
-"""Image-aware defaults for the interactive detector settings."""
+"""Nilai awal parameter adaptif per citra untuk aplikasi. Tidak dipakai di paper."""
 
 import numpy as np
 
 
+def _block_layout(short_side: int) -> tuple[int, int]:
+    if short_side < 256:
+        return 8, 1
+    if short_side < 640:
+        return 12, 2
+    if short_side < 1600:
+        return 16, 2
+    return 24, 3
+
+
+def _vote_threshold(short_side: int, texture: float) -> int:
+    threshold_t = 6 if short_side < 512 else (8 if short_side < 1200 else 12)
+    if texture > 10:
+        threshold_t += 2
+    elif texture < 1.5:
+        threshold_t = max(4, threshold_t - 2)
+    return threshold_t
+
+
 def image_adaptive_preset(image: np.ndarray, feature: str) -> dict:
-    """Return practical starting parameters based on image scale and texture."""
+    """Perkirakan parameter awal dari ukuran, kontras, dan tekstur citra.
+
+    Tekstur adalah median besar gradien pada citra yang diperkecil sampai sisi
+    terpanjang sekitar 512 piksel. Nilai ini heuristik, bukan hasil kalibrasi.
+
+    Args:
+        image: Citra RGB (H, W, 3) atau keabuan (H, W) bertipe ``uint8``.
+        feature: Nama metode di aplikasi (``"SIFT"``, ``"KP"``, ``"A"``, ...).
+
+    Returns:
+        Kamus parameter awal, ditambah ``texture`` dan ``short_side`` untuk ditampilkan.
+
+    Raises:
+        ValueError: Bila citra kosong, bukan ``uint8``, atau bukan keabuan/RGB.
+    """
     if image is None or image.size == 0 or image.dtype != np.uint8:
         raise ValueError("image must be a nonempty uint8 array")
     if image.ndim == 2:
@@ -25,26 +58,12 @@ def image_adaptive_preset(image: np.ndarray, feature: str) -> dict:
         texture = 0.0
     contrast = float(np.std(sample))
 
-    if short_side < 256:
-        block_size, stride = 8, 1
-    elif short_side < 640:
-        block_size, stride = 12, 2
-    elif short_side < 1600:
-        block_size, stride = 16, 2
-    else:
-        block_size, stride = 24, 3
-
-    threshold_t = 6 if short_side < 512 else (8 if short_side < 1200 else 12)
-    if texture > 10:
-        threshold_t += 2
-    elif texture < 1.5:
-        threshold_t = max(4, threshold_t - 2)
-
+    block_size, stride = _block_layout(short_side)
     result = {
         "block_size": block_size,
         "stride": stride,
         "d_min": int(np.clip(round(short_side * 0.06), 10, 100)),
-        "threshold_t": threshold_t,
+        "threshold_t": _vote_threshold(short_side, texture),
         "min_std": float(np.clip(round(contrast * 0.08), 2, 15)),
         "min_grad_2d": float(np.clip(round(texture * 0.4 * 2) / 2, 0.5, 6)),
         "area_min": int(np.clip(round(height * width * 0.00005 / 20) * 20, 20, 2000)),
