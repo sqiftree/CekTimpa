@@ -12,11 +12,10 @@ sebelum refactor (uji emas). Satu perbaikan non-algoritmik (impor `numpy` yang h
 | Uji emas, di-commit sebelum refactor | Selesai (`86783cb`) |
 | Konfigurasi ruff, `ruff format`, `ruff check` | Selesai; seluruh `src/` lolos |
 | Refactor per modul, `pytest` lolos setelah tiap modul | Selesai |
-| Docstring Indonesia gaya Google, type hint fungsi publik | Selesai |
-| Rujukan literatur parameter di docstring | Selesai |
-| Nomor persamaan paper di docstring | **Belum**: `docs/paper/main.tex` tidak ada di repo |
+| Docstring bahasa Indonesia, type hint fungsi publik | Selesai. Atas permintaan pengguna, docstring dipangkas menjadi satu baris (tanpa paragraf dan Args/Returns) |
+| Rujukan literatur dan persamaan paper di docstring | Selesai, sebagai baris `Rujukan:` berisi label `\label{eq:...}`/`sec:...` dari `docs/paper/main.tex` dan literatur |
 | `README.md`, `docs/PARAMETER.md`, `docs/APLIKASI.md`, arsip README lama | Selesai |
-| `docs/PETA-PAPER-KODE.md` | Sisi kode lengkap; nomor bagian dan persamaan menunggu `main.tex` |
+| `docs/PETA-PAPER-KODE.md` | Sisi kode lengkap; kolom nomor bagian dan persamaan belum diisi |
 | Perbandingan 5 citra uji dengan `e1.csv` | Selesai; lihat bagian di bawah |
 
 ## Daftar commit
@@ -37,11 +36,13 @@ sebelum refactor (uji emas). Satu perbaikan non-algoritmik (impor `numpy` yang h
 | `8edc9ca` | `utils`, `attacks`, `forgery_generator`, `documentation`, paket `src` |
 | `8ace8c7` | Rujukan literatur parameter di docstring |
 | `b63c6b9` | README, `docs/PARAMETER.md`, `docs/PETA-PAPER-KODE.md`, `docs/APLIKASI.md`, arsip |
+| `228966e` | Docstring dipangkas menjadi satu baris + baris `Rujukan:` (label paper dan literatur); komentar diringkas |
 
 ## Perubahan per modul
 
-Di semua modul: docstring modul dan fungsi publik dalam bahasa Indonesia (gaya Google), type hint,
-format `ruff format`, impor diurutkan, dan komentar yang hanya mengulang kode dibuang. Nama dan tanda
+Di semua modul: docstring satu baris dalam bahasa Indonesia, ditambah baris `Rujukan:` bila fungsi
+mengikuti persamaan paper atau literatur; type hint; format `ruff format`; impor diurutkan; komentar
+hanya untuk alasan yang tidak terlihat dari kode. Nama dan tanda
 tangan fungsi publik, nilai bawaan argumen, dan pesan error tidak diubah.
 
 - **metrics**: hanya dokumentasi dan nama variabel lokal (`m` → `metrics`).
@@ -212,13 +213,14 @@ tingkat fungsi.
 
 ## Pertanyaan yang menunggu jawaban
 
-1. **Paper.** Taruh `docs/paper/main.tex` (dan berkas yang di-`\input`, atau PDF hasil kompilasi) supaya
-   nomor persamaan bisa ditambahkan ke docstring dan kolom `?` di `docs/PETA-PAPER-KODE.md` bisa diisi.
-   Nomor tabel parameter juga perlu dipastikan (`REFACTOR.md` menyebut Tabel IV, `EXPERIMENT.md` §8
-   menyebut Tabel III).
+1. **Paper.** `docs/paper/main.tex` sekarang ada secara lokal tetapi belum di-commit. Label persamaannya
+   sudah dirujuk di docstring. Kolom `?` di `docs/PETA-PAPER-KODE.md` belum diisi. Menurut urutan caption,
+   tabel parameter adalah Tabel IV (sesuai `REFACTOR.md`; `EXPERIMENT.md` §8 menyebut Tabel III).
 2. **Temuan 1 (RNG SIFT).** Perlu seed per job di lapisan eksperimen dan run ulang SIFT?
-3. **Temuan 2 dan 4–5.** Apakah deskripsi Bab III sudah sesuai dengan perilaku kode, atau kodenya yang
-   perlu diubah?
+3. **Temuan 2, 4, 5.** Sudah dicek terhadap `main.tex`: paper menulis filter d_min sebelum uji rasio
+   (sec:sift), keabuan intensitas dengan pembulatan ke bawah (eq:gray_intensity), luminans SIFT dengan
+   pembulatan (eq:gray_luminance, sesuai `cv2.cvtColor`), dan prafilter per kanal RGB sebelum konversi
+   keabuan (sec:prep). Semuanya sesuai kode. Tidak ada yang perlu diubah.
 4. **Temuan 3, 6, 8, 9.** Boleh diperbaiki atau dirapikan? Temuan 9 tidak mengubah hasil, tetapi
    termasuk penggabungan kode.
 5. **Modul yang tidak dipakai paper.** Tetap seperti sekarang, atau nanti dipindah ke `src/extras/`?
