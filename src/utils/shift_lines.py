@@ -1,19 +1,35 @@
-"""Render matched block displacement lines."""
-import numpy as np
+"""Garis penghubung pasangan blok yang cocok."""
+
+from collections.abc import Sequence
+
 import cv2
+import numpy as np
+
+
 def draw_shift_lines(
     image_rgb: np.ndarray,
-    matched_pairs: list,
+    matched_pairs: Sequence[tuple[int, int]],
     coords: np.ndarray,
     block_size: int = 16,
-    max_lines: int = 100
+    max_lines: int = 100,
 ) -> np.ndarray:
-    """
-    Menggambar garis penghubung antar pasangan blok kembar yang terdeteksi.
+    """Gambar garis antara pusat dua blok tiap pasangan.
+
+    Bila pasangan lebih dari ``max_lines``, hanya tiap pasangan ke-k yang digambar.
+
+    Args:
+        image_rgb: Citra RGB ``uint8``.
+        matched_pairs: Pasangan indeks blok ``(i, j)``.
+        coords: Koordinat (y, x) pojok kiri atas blok.
+        block_size: Sisi blok B.
+        max_lines: Batas kira-kira jumlah garis.
+
+    Returns:
+        Salinan citra dengan garis pasangan.
     """
     output = image_rgb.copy()
     step = max(1, len(matched_pairs) // max_lines)
-    
+
     half_b = block_size // 2
     for idx_a, idx_b in matched_pairs[::step]:
         ya, xa = coords[idx_a]

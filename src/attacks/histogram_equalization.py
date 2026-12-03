@@ -1,12 +1,17 @@
-"""Image degradation algorithm."""
+"""Serangan ekualisasi histogram."""
+
 import cv2
 import numpy as np
 
+
 def apply_histogram_equalization(image: np.ndarray) -> np.ndarray:
-    """
-    Menerapkan perataan histogram (histogram equalization).
-    Untuk citra berwarna (RGB), equalization diterapkan pada channel Luminance (YCrCb)
-    agar tidak merusak chromaticity warna asli.
+    """Ratakan histogram; untuk citra RGB hanya kanal Y (YCrCb) yang diratakan.
+
+    Args:
+        image: Citra ``uint8`` keabuan atau RGB.
+
+    Returns:
+        Citra hasil ekualisasi dengan ruang warna yang sama.
     """
     if image.ndim == 2:
         return cv2.equalizeHist(image)
