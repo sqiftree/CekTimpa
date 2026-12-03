@@ -41,19 +41,7 @@ DETECTOR_REGISTRY = {
 def get_detector(
     method: str = "sift", default_config: dict[str, Any] | None = None
 ) -> BaseDetector:
-    """Buat detektor dari namanya.
-
-    Args:
-        method: ``"sift"``, ``"block"``, ``"bilateral"``, atau ``"dct_bilateral"``
-            (huruf besar/kecil dan spasi di tepi diabaikan).
-        default_config: Konfigurasi bawaan detektor.
-
-    Returns:
-        Objek detektor.
-
-    Raises:
-        ValueError: Bila nama metode tidak dikenal.
-    """
+    """Buat detektor dari namanya."""
     key = method.lower().strip()
     if key not in DETECTOR_REGISTRY:
         raise ValueError(f"Unknown detector: {method}")
@@ -63,17 +51,5 @@ def get_detector(
 def detect_copymove(
     image: np.ndarray, method: str = "sift", config: dict[str, Any] | None = None
 ) -> BaseDetectionResult:
-    """Deteksi copy-move pada satu citra dengan metode yang dipilih.
-
-    Untuk fitur blok paper, pakai ``method="block"`` dengan ``config["feature"]``
-    ``"A"``, ``"B"`` (GS), atau ``"DCT"``; untuk SIFT pakai ``method="sift"``.
-
-    Args:
-        image: Citra RGB (H, W, 3) atau keabuan (H, W) bertipe ``uint8``.
-        method: Nama metode untuk ``get_detector``.
-        config: Parameter metode.
-
-    Returns:
-        Hasil deteksi (``DetectionResult`` atau ``SIFTDetectionResult``).
-    """
+    """Deteksi copy-move pada satu citra dengan metode yang dipilih."""
     return get_detector(method).detect(image, config)

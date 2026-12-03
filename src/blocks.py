@@ -19,11 +19,7 @@ def _block_coords(height: int, width: int, block_size: int, stride: int) -> np.n
 
 
 def _min_gradient_2d(blocks: np.ndarray) -> np.ndarray:
-    """Akar nilai eigen terkecil tensor struktur gradien tiap blok.
-
-    Nilainya kecil bila blok datar atau hanya berisi tepi satu arah (garis lurus),
-    dan besar bila blok bertekstur ke dua arah.
-    """
+    """Akar nilai eigen terkecil tensor struktur gradien tiap blok."""
     blocks_f = blocks.astype(np.float32)
     gy = np.diff(blocks_f, axis=1)[:, :, :-1]
     gx = np.diff(blocks_f, axis=2)[:, :-1, :]
@@ -45,31 +41,9 @@ def extract_blocks(
     min_std: float = 0.0,
     min_grad_2d: float = 0.0,
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Ambil semua blok B × B bertumpuk dengan langkah ``stride``, lalu saring blok datar.
+    """Ambil semua blok B × B bertumpuk, lalu buang blok datar (σ_X < τ_σ).
 
-    Blok dengan simpangan baku populasi di bawah ``min_std`` dibuang. Filter
-    ``min_grad_2d`` (tensor struktur) tidak dipakai di paper.
-
-    Paper memakai s = 1 mengikuti Christlein dkk. (2012) dan Wandji dkk. (2013), B dari
-    kandidat {8, 16} (Kaplan dkk., 2020; Christlein dkk., 2012), dan τ_σ dari persentil
-    10 σ_X blok data penyetelan. Gagasan membuang blok datar mengikuti Christlein dkk.
-    (2012).
-
-    Args:
-        image_channel: Citra keabuan berdimensi (H, W).
-        block_size: Sisi blok B.
-        stride: Langkah geser s antarblok.
-        min_std: Ambang simpangan baku τ_σ; 0 berarti filter mati.
-        min_grad_2d: Ambang akar nilai eigen terkecil tensor struktur; 0 berarti
-            filter mati.
-
-    Returns:
-        Tuple ``(blocks, coords)``: ``blocks`` berdimensi (N, B, B) dengan tipe
-        ``image_channel``, dan ``coords`` ``int32`` berdimensi (N, 2) berisi (y, x) pojok
-        kiri atas tiap blok, urut baris lalu kolom.
-
-    Raises:
-        ValueError: Bila ``block_size`` atau ``stride`` kurang dari 1.
+    Rujukan: paper eq:num_blocks, eq:block_std; Christlein dkk. (2012).
     """
     if block_size < 1 or stride < 1:
         raise ValueError("block_size and stride must be positive")

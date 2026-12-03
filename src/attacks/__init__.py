@@ -1,8 +1,4 @@
-"""Serangan citra untuk aplikasi dan uji.
-
-Eksperimen paper memakai salinan mandiri di ``experiments/paper/lib/attacks.py``
-dengan perilaku yang sama.
-"""
+"""Serangan citra untuk aplikasi dan uji."""
 
 from .blur_gaussian import apply_gaussian_blur
 from .gamma import apply_gamma_correction

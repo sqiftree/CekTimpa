@@ -8,21 +8,7 @@ def _filter_collinear_cluster(
     coords: np.ndarray,
     min_minor_axis: float = 2.5,
 ) -> bool:
-    """Periksa apakah blok pertama tiap pasangan menyebar dua dimensi, bukan segaris.
-
-    Sebaran diukur dengan akar nilai eigen terkecil matriks kovariansi koordinat
-    (PCA spasial). Kelompok yang hanya berjajar satu garis, misalnya lis atap atau
-    zebra cross, memiliki sumbu minor yang tipis.
-
-    Args:
-        pair_indices: Pasangan indeks blok ``(i, j)``; hanya ``i`` yang dipakai.
-        coords: Koordinat (y, x) semua blok.
-        min_minor_axis: Simpangan baku minimum pada sumbu minor.
-
-    Returns:
-        True bila ada paling sedikit 4 pasangan dan sebaran sumbu minornya
-        >= ``min_minor_axis``.
-    """
+    """Periksa apakah blok pertama tiap pasangan menyebar dua dimensi, bukan segaris."""
     if len(pair_indices) < 4:
         return False
 

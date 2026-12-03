@@ -11,17 +11,7 @@ def calculate_image_metrics(
 ) -> dict[str, int | float]:
     """Hitung metrik tingkat citra dari label palsu (1) dan asli (0).
 
-    Args:
-        predictions: Label prediksi per citra, satu dimensi, bernilai 0 atau 1.
-        true_labels: Label sebenarnya per citra, satu dimensi, bernilai 0 atau 1.
-
-    Returns:
-        Metrik dari matriks konfusi ditambah ``tpr``, ``fpr``, ``accuracy``, dan
-        ``balanced_accuracy``. ``balanced_accuracy`` bernilai NaN bila hanya satu kelas
-        yang ada pada ``true_labels``.
-
-    Raises:
-        ValueError: Bila label tidak satu dimensi atau tidak biner.
+    Rujukan: paper sec:metric.
     """
     predictions, true_labels = np.asarray(predictions), np.asarray(true_labels)
     if predictions.ndim != 1 or true_labels.ndim != 1:

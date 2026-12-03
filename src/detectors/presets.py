@@ -23,21 +23,7 @@ def _vote_threshold(short_side: int, texture: float) -> int:
 
 
 def image_adaptive_preset(image: np.ndarray, feature: str) -> dict:
-    """Perkirakan parameter awal dari ukuran, kontras, dan tekstur citra.
-
-    Tekstur adalah median besar gradien pada citra yang diperkecil sampai sisi
-    terpanjang sekitar 512 piksel. Nilai ini heuristik, bukan hasil kalibrasi.
-
-    Args:
-        image: Citra RGB (H, W, 3) atau keabuan (H, W) bertipe ``uint8``.
-        feature: Nama metode di aplikasi (``"SIFT"``, ``"KP"``, ``"A"``, ...).
-
-    Returns:
-        Kamus parameter awal, ditambah ``texture`` dan ``short_side`` untuk ditampilkan.
-
-    Raises:
-        ValueError: Bila citra kosong, bukan ``uint8``, atau bukan keabuan/RGB.
-    """
+    """Perkirakan parameter awal dari ukuran, kontras, dan tekstur citra."""
     if image is None or image.size == 0 or image.dtype != np.uint8:
         raise ValueError("image must be a nonempty uint8 array")
     if image.ndim == 2:

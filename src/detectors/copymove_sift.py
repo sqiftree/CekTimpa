@@ -1,10 +1,4 @@
-"""Detektor copy-move SIFT + FLANN + RANSAC (Amerini dkk., 2011).
-
-Diadaptasi dari branch alternate (2a8d920): keypoint yang bisa diatur, gambar tiap
-tahap, dan mask yang mengikuti skala keypoint. Verifikasi geometri memakai banyak
-model RANSAC; model similarity adalah bawaan, homografi planar adalah opsi
-eksperimental.
-"""
+"""Detektor copy-move SIFT + FLANN + RANSAC (Amerini dkk., 2011)."""
 
 from __future__ import annotations
 
@@ -26,23 +20,7 @@ from .transform_description import _classify_transform
 
 @dataclass
 class SIFTDetectionResult(BaseDetectionResult):
-    """Hasil deteksi SIFT, termasuk gambar tiap tahap pipeline untuk penjelasan di aplikasi.
-
-    Attributes:
-        step1_keypoints_img: Keypoint yang terdeteksi.
-        step2_candidates_img: Pasangan setelah uji rasio Lowe.
-        step3_spatial_img: Pasangan setelah filter jarak spasial.
-        step4_ransac_img: Pasangan inlier RANSAC.
-        n_keypoints: Jumlah keypoint.
-        n_candidates: Jumlah pasangan setelah uji rasio.
-        n_spatial: Jumlah pasangan setelah filter jarak spasial.
-        n_inliers: Jumlah pasangan inlier yang lolos verifikasi geometri.
-        pairs: Pasangan indeks keypoint inlier.
-        shifts: Median pergeseran (dy, dx) tiap model yang diterima.
-        models: Matriks transformasi 3 × 3 tiap model yang diterima.
-        homography: Matriks model pertama, atau ``None``.
-        transform_type: Deskripsi jenis transformasi model pertama.
-    """
+    """Hasil deteksi SIFT, termasuk gambar tiap tahap untuk aplikasi."""
 
     step1_keypoints_img: np.ndarray | None = None
     step2_candidates_img: np.ndarray | None = None
@@ -121,9 +99,7 @@ def _ratio_test(
 ) -> list[cv2.DMatch]:
     """Uji rasio Lowe pada tetangga yang jaraknya paling sedikit ``max(d_min, 1)`` piksel.
 
-    Tetangga yang terlalu dekat dibuang sebelum uji rasio, supaya orientasi SIFT ganda
-    pada lokasi yang sama tidak menjadi tetangga terdekat. Akibatnya filter jarak
-    spasial sudah termasuk di sini. Tiap pasangan tak berarah hanya diambil sekali.
+    Rujukan: Lowe (2004).
     """
     min_dist_sq = max(d_min, 1.0) ** 2
     accepted, seen = [], set()
@@ -158,8 +134,7 @@ def _match_and_verify(
 ) -> None:
     """Pencocokan FLANN, uji rasio, verifikasi RANSAC, dan mask; mengisi ``result``."""
     t = time.perf_counter()
-    # Indeks KD-tree FLANN dibangun secara acak dengan RNG global OpenCV, jadi hasil
-    # bisa berbeda antarpanggilan dalam satu proses kecuali cv2.setRNGSeed dipanggil.
+    # FLANN memakai RNG global OpenCV: tanpa cv2.setRNGSeed hasil bisa beda antarpanggilan.
     matcher = cv2.FlannBasedMatcher(
         dict(algorithm=1, trees=int(cfg.get("flann_trees", 5))),
         dict(checks=int(cfg.get("flann_checks", 64))),
@@ -206,31 +181,9 @@ def _match_and_verify(
 def detect_copymove_sift(
     image: np.ndarray, config: dict[str, Any] | None = None
 ) -> SIFTDetectionResult:
-    """Deteksi copy-move dengan SIFT, FLANN, uji rasio Lowe, dan RANSAC.
+    """Deteksi copy-move dengan SIFT, FLANN, uji rasio, dan RANSAC similarity.
 
-    Mask menandai lingkungan keypoint inlier (lingkaran berjari-jari paling sedikit
-    ``kp_radius`` atau setengah ukuran keypoint), bukan segmentasi objek penuh.
-
-    SIFT dengan 3 lapisan per oktaf dan σ = 1,6 mengikuti Lowe (2004); r paper dipilih
-    dari {0,6; 0,7; 0,8} di sekitar r = 0,8 Lowe (2004). Pencocokan memakai FLANN (Muja &
-    Lowe, 2009) dan verifikasi RANSAC (Fischler & Bolles, 1981). Ambang kontras 0,015 dan
-    ambang tepi 8 lebih longgar dari bawaan OpenCV (0,04; 10) agar keypoint muncul di
-    daerah berkontras rendah (Christlein dkk., 2012).
-
-    Args:
-        image: Citra RGB (H, W, 3) atau keabuan (H, W) bertipe ``uint8``.
-        config: Parameter. Kunci utama: ``ratio_threshold``, ``min_inliers``,
-            ``d_min``, ``area_min``, ``kp_radius``, ``contrast_threshold``,
-            ``edge_threshold``, ``n_octave_layers``, ``sigma``, ``n_features``,
-            ``geometry_model``, ``ransac_threshold``, ``max_ransac_iter``. Kunci yang
-            tidak ada memakai nilai bawaan.
-
-    Returns:
-        Hasil deteksi beserta jumlah keypoint, kandidat, dan inlier, model geometri,
-        serta gambar tiap tahap.
-
-    Raises:
-        ValueError: Bila citra atau parameter tidak valid.
+    Rujukan: paper sec:sift, eq:gray_luminance; Lowe (2004), Muja & Lowe (2009).
     """
     image = _as_rgb_uint8(image)
     cfg = config or {}

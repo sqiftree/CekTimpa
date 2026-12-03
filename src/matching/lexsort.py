@@ -14,29 +14,11 @@ def find_candidates(
 ) -> list[Candidate]:
     """Bandingkan tiap blok dengan K blok sesudahnya dalam urutan leksikografis fitur.
 
-    Fitur dibulatkan ke bilangan bulat terdekat hanya untuk menentukan urutan; jarak
-    tetap dihitung pada fitur aslinya. Pasangan diterima bila jarak fiturnya paling
-    besar ε dan jarak spasialnya paling kecil d_min.
-
-    Pencocokan leksikografis mengikuti Wandji dkk. (2013) dan Kaplan dkk. (2020). Paper
-    memakai K = B mengikuti Tn = b Wandji dkk. (2013), dan d_min dari kandidat {2B, 50}
-    (Wandji dkk., 2013; Christlein dkk., 2012).
-
-    Args:
-        features: Vektor fitur ``float32`` berdimensi (N, D).
-        coords: Koordinat (y, x) blok berdimensi (N, 2).
-        k_neighbors: Jumlah pembanding K setelah tiap blok dalam urutan.
-        eps_val: Ambang jarak fitur ε.
-        d_min_sq: Kuadrat jarak spasial minimum d_min².
-
-    Returns:
-        Daftar ``((i, j), dy, dx)`` dengan ``i < j`` dan (dy, dx) = koordinat blok
-        pertama dalam urutan dikurangi koordinat blok kedua.
+    Rujukan: paper eq:euclid_thresh; Wandji dkk. (2013), Kaplan dkk. (2020).
     """
     n_blocks = len(features)
     q_feats = np.rint(features).astype(np.int32)
-    # np.lexsort memakai kunci terakhir sebagai kunci utama, jadi kolom dibalik agar
-    # dimensi fitur pertama menjadi kunci utama.
+    # np.lexsort memakai kunci terakhir sebagai kunci utama, jadi kolom dibalik.
     order = np.lexsort(q_feats.T[::-1])
     eps_sq = eps_val**2
     candidates = []

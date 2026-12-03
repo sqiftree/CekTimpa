@@ -7,11 +7,7 @@ import numpy as np
 def extract_boundary(mask: np.ndarray) -> np.ndarray:
     """Hitung garis tepi ``β(A) = A − (A ⊖ SE)`` dengan elemen struktur persegi 3 × 3.
 
-    Args:
-        mask: Mask ``uint8`` bernilai 0 atau 255.
-
-    Returns:
-        Mask garis tepi ``uint8`` dengan shape yang sama.
+    Rujukan: paper eq:morph_boundary.
     """
     if np.sum(mask) == 0:
         return np.zeros_like(mask)

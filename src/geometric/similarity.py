@@ -7,17 +7,7 @@ import numpy as np
 def estimate(
     source: np.ndarray, target: np.ndarray, reprojection_error: float
 ) -> tuple[np.ndarray | None, np.ndarray | None]:
-    """Cocokkan transformasi similarity dari ``source`` ke ``target``.
-
-    Args:
-        source: Titik asal ``float32`` berdimensi (N, 2).
-        target: Titik tujuan ``float32`` berdimensi (N, 2).
-        reprojection_error: Ambang galat reproyeksi RANSAC dalam piksel.
-
-    Returns:
-        Tuple ``(matrix, inliers)``: matriks 3 × 3 (atau ``None`` bila gagal) dan
-        penanda inlier berdimensi (N, 1).
-    """
+    """Cocokkan transformasi similarity dari ``source`` ke ``target``."""
     affine, inliers = cv2.estimateAffinePartial2D(
         source,
         target,

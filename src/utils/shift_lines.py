@@ -13,20 +13,7 @@ def draw_shift_lines(
     block_size: int = 16,
     max_lines: int = 100,
 ) -> np.ndarray:
-    """Gambar garis antara pusat dua blok tiap pasangan.
-
-    Bila pasangan lebih dari ``max_lines``, hanya tiap pasangan ke-k yang digambar.
-
-    Args:
-        image_rgb: Citra RGB ``uint8``.
-        matched_pairs: Pasangan indeks blok ``(i, j)``.
-        coords: Koordinat (y, x) pojok kiri atas blok.
-        block_size: Sisi blok B.
-        max_lines: Batas kira-kira jumlah garis.
-
-    Returns:
-        Salinan citra dengan garis pasangan.
-    """
+    """Gambar garis antara pusat dua blok tiap pasangan."""
     output = image_rgb.copy()
     step = max(1, len(matched_pairs) // max_lines)
 

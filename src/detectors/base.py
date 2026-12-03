@@ -11,11 +11,7 @@ import numpy as np
 
 
 def _as_rgb_uint8(image: np.ndarray) -> np.ndarray:
-    """Pastikan citra berupa RGB ``uint8``; citra keabuan diubah ke tiga kanal.
-
-    Raises:
-        ValueError: Bila citra kosong, bukan ``uint8``, atau bukan keabuan/RGB.
-    """
+    """Pastikan citra berupa RGB ``uint8``; citra keabuan diubah ke tiga kanal."""
     if image is None or image.size == 0 or image.dtype != np.uint8:
         raise ValueError("image must be a nonempty uint8 array")
     if image.ndim == 2:
@@ -27,16 +23,7 @@ def _as_rgb_uint8(image: np.ndarray) -> np.ndarray:
 
 @dataclass
 class BaseDetectionResult:
-    """Hasil deteksi copy-move yang sama untuk detektor blok dan keypoint.
-
-    Attributes:
-        mask: Mask ``uint8`` (H, W) bernilai 255 pada wilayah terdeteksi.
-        boundary: Garis tepi ``mask``, ``uint8`` (H, W).
-        overlay: Citra RGB (H, W, 3) dengan wilayah terdeteksi diwarnai.
-        is_forged: True bila citra terindikasi copy-move.
-        timings: Durasi tiap tahap dalam milidetik.
-        metadata: Informasi tambahan khusus algoritma (konfigurasi, jumlah blok, dll.).
-    """
+    """Hasil deteksi copy-move yang sama untuk detektor blok dan keypoint."""
 
     mask: np.ndarray
     boundary: np.ndarray
@@ -70,12 +57,4 @@ class BaseDetector(ABC):
     def detect(
         self, image: np.ndarray, config: dict[str, Any] | None = None
     ) -> BaseDetectionResult:
-        """Jalankan deteksi pada satu citra.
-
-        Args:
-            image: Citra RGB (H, W, 3) atau keabuan (H, W) bertipe ``uint8``.
-            config: Parameter algoritma; kunci yang tidak ada memakai nilai bawaan.
-
-        Returns:
-            Hasil deteksi.
-        """
+        """Jalankan deteksi pada satu citra."""

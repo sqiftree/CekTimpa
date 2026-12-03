@@ -7,17 +7,7 @@ from numpy.typing import ArrayLike
 def calculate_psnr(image_a: ArrayLike, image_b: ArrayLike, data_range: float = 255.0) -> float:
     """Hitung PSNR dalam desibel.
 
-    Args:
-        image_a: Citra acuan.
-        image_b: Citra pembanding dengan shape yang sama.
-        data_range: Rentang nilai piksel; 255 untuk citra 8-bit, 1 untuk citra ternormalisasi.
-
-    Returns:
-        PSNR dalam dB, atau ``inf`` bila kedua citra identik.
-
-    Raises:
-        ValueError: Bila shape berbeda, citra kosong, ``data_range`` tidak positif, atau
-            ada nilai tak hingga/NaN.
+    Rujukan: paper sec:metric.
     """
     a, b = np.asarray(image_a), np.asarray(image_b)
     if a.shape != b.shape or a.size == 0 or data_range <= 0:

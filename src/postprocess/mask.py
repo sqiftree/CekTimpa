@@ -30,15 +30,7 @@ def _fill_holes(mask: np.ndarray) -> None:
 
 
 def remove_small_components(mask: np.ndarray, area_min: int) -> np.ndarray:
-    """Buang komponen terhubung (konektivitas 8) yang luasnya kurang dari ``area_min``.
-
-    Args:
-        mask: Mask ``uint8`` bernilai 0 atau 255.
-        area_min: Luas minimum komponen dalam piksel.
-
-    Returns:
-        Mask baru ``uint8`` yang hanya berisi komponen cukup besar, bernilai 0 atau 255.
-    """
+    """Buang komponen terhubung (konektivitas 8) yang luasnya kurang dari ``area_min``."""
     num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
     clean_mask = np.zeros_like(mask)
     for i in range(1, num_labels):
@@ -54,24 +46,9 @@ def build_detection_mask(
     block_size: int = 16,
     area_min: int = 100,
 ) -> np.ndarray:
-    """Tandai blok semua pasangan, lalu bersihkan mask dengan morfologi dan luas minimum.
+    """Tandai blok semua pasangan, lalu closing, opening, isi lubang, buang komponen kecil.
 
-    Urutannya: tandai kedua blok tiap pasangan, closing 5 × 5, opening 3 × 3, isi
-    lubang di dalam kontur luar, lalu buang komponen terhubung yang luasnya kurang
-    dari ``area_min``.
-
-    Paper memakai A_min = 300 piksel, di bawah komponen ground truth terkecil (320 piksel)
-    pada data penyetelan. Gagasan luas minimum mengikuti Christlein dkk. (2012).
-
-    Args:
-        image_shape: Shape citra; hanya (H, W) yang dipakai.
-        matched_pairs: Pasangan indeks blok ``(i, j)``.
-        coords: Koordinat (y, x) blok berdimensi (N, 2).
-        block_size: Sisi blok B.
-        area_min: Luas minimum komponen A_min dalam piksel.
-
-    Returns:
-        Mask ``uint8`` berdimensi (H, W) bernilai 0 atau 255.
+    Rujukan: paper eq:morph_close, eq:morph_open, sec:post.
     """
     h, w = image_shape[:2]
     mask = np.zeros((h, w), dtype=np.uint8)

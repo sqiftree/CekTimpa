@@ -10,22 +10,7 @@ def _divide(numerator: float, denominator: float) -> float:
 
 
 def _binary_metrics(prediction: ArrayLike, truth: ArrayLike) -> dict[str, int | float]:
-    """Hitung TP, FP, FN, TN dan metrik turunannya dari dua larik biner.
-
-    Nilai bukan nol dianggap positif. Pembagian dengan nol menghasilkan 0,0, termasuk
-    pada kasus prediksi dan acuan sama-sama kosong.
-
-    Args:
-        prediction: Larik prediksi.
-        truth: Larik acuan dengan shape yang sama.
-
-    Returns:
-        Kamus berisi ``tp``, ``fp``, ``fn``, ``tn``, ``total``, ``specificity``,
-        ``precision``, ``recall``, ``f1``, dan ``iou``.
-
-    Raises:
-        ValueError: Bila shape berbeda atau larik kosong.
-    """
+    """Hitung TP, FP, FN, TN dan metrik turunannya dari dua larik biner."""
     prediction, truth = np.asarray(prediction), np.asarray(truth)
     if prediction.shape != truth.shape or prediction.size == 0:
         raise ValueError("prediction and truth must have equal, nonempty shapes")

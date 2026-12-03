@@ -9,17 +9,7 @@ from .lexsort import Candidate
 def shift_key(sy: int, sx: int, shift_tol: int) -> tuple[int, int]:
     """Normalisasi arah vektor pergeseran, lalu kelompokkan ke bin selebar ``shift_tol``.
 
-    Satu salinan bisa menghasilkan (dy, dx) atau (−dy, −dx) tergantung urutan dua
-    blok, jadi vektor dibalik sampai dy > 0, atau dy = 0 dan dx >= 0, supaya keduanya
-    masuk bin yang sama.
-
-    Args:
-        sy: Komponen vertikal dy.
-        sx: Komponen horizontal dx.
-        shift_tol: Lebar bin; 1 berarti tanpa pengelompokan.
-
-    Returns:
-        Kunci bin (dy, dx).
+    Rujukan: paper eq:shift_vector.
     """
     if sy < 0 or (sy == 0 and sx < 0):
         sy, sx = -sy, -sx
@@ -37,20 +27,7 @@ def select_winners(
 ) -> tuple[list[tuple[int, int]], np.ndarray]:
     """Pilih vektor pergeseran yang didukung paling sedikit T pasangan.
 
-    Paper memilih T dari kandidat {⌈(B + 2)/2⌉, B + 2, 2(B + 2)}, yang diturunkan dari
-    Ts = b + 2 Wandji dkk. (2013).
-
-    Args:
-        candidates: Daftar ``((i, j), dy, dx)`` dari pencarian kandidat.
-        coords: Koordinat (y, x) blok, dipakai filter kolinear.
-        threshold_t: Ambang suara T.
-        shift_tol: Lebar bin vektor pergeseran.
-        reject_collinear: Bila True, vektor yang pasangannya tersusun segaris ditolak.
-
-    Returns:
-        Tuple ``(pairs, shifts)``: pasangan unik milik vektor pemenang (urut kemunculan
-        pertama vektornya, lalu urut kandidat), dan larik ``int32`` (M, 2) vektor
-        pemenang urut suara menurun lalu nilai vektor.
+    Rujukan: paper eq:vote_thresh; Christlein dkk. (2012), Wandji dkk. (2013).
     """
     pairs_by_key: dict[tuple[int, int], list[tuple[int, int]]] = {}
     for pair, sy, sx in candidates:

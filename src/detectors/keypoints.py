@@ -18,31 +18,7 @@ def _detect_keypoints_conventional(
     n_features: int = 4000,
     contrast_threshold: float = 0.015,
 ) -> tuple[list[tuple[int, int]], np.ndarray, np.ndarray]:
-    """Cari pasangan keypoint mirip, saring dengan uji rasio, lalu verifikasi RANSAC similarity.
-
-    Memakai SIFT dengan pencocok BF L2 bila tersedia, atau ORB dengan Hamming. Tiap
-    keypoint diwakili blok B × B di sekitarnya agar mask bisa dibangun seperti
-    pipeline blok; mask hanya menandai lingkungan keypoint, bukan objek utuh.
-
-    Args:
-        gray_img: Citra keabuan ``uint8``.
-        block_size: Sisi blok pengganti tiap keypoint.
-        d_min: Jarak minimum antara blok pasangan.
-        threshold_t: Jumlah inlier minimum (minimal 4).
-        shift_tol: Tidak dipakai; dipertahankan untuk kompatibilitas pemanggil.
-        reprojection_error: Ambang galat reproyeksi RANSAC.
-        diagnostics: Bila diberikan, diisi jumlah keypoint, kandidat, inlier, dan model.
-        ratio_threshold: Ambang uji rasio; ``None`` berarti 0,78 (SIFT) atau 0,80 (ORB).
-        n_features: Jumlah keypoint maksimum.
-        contrast_threshold: Ambang kontras SIFT.
-
-    Returns:
-        Tuple ``(pairs, shifts, coords)``: pasangan indeks keypoint terverifikasi,
-        median pergeseran tiap model, dan pojok kiri atas blok tiap keypoint.
-
-    Raises:
-        ValueError: Bila rasio, jumlah fitur, atau ambang kontras tidak valid.
-    """
+    """Cari pasangan keypoint mirip, saring uji rasio, lalu verifikasi RANSAC similarity."""
     if hasattr(cv2, "SIFT_create"):
         detector = cv2.SIFT_create(
             nfeatures=n_features, contrastThreshold=contrast_threshold, edgeThreshold=8

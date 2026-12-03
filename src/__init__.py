@@ -1,6 +1,3 @@
-"""CekTimpa: deteksi pemalsuan copy-move berbasis blok dan SIFT.
-
-Departemen Informatika, Universitas Sebelas Maret (UNS).
-"""
+"""CekTimpa: deteksi pemalsuan copy-move berbasis blok dan SIFT."""
 
 __version__ = "0.1.0"

@@ -17,21 +17,7 @@ def _build_sift_mask(
 ) -> np.ndarray:
     """Bangun mask biner dari kedua keypoint tiap pasangan inlier RANSAC.
 
-    Tiap keypoint digambar sebagai lingkaran terisi berjari-jari
-    ``max(kp_radius, int(0,5 × ukuran keypoint))``, lalu closing elips 15 × 15
-    menyambung lingkaran berdekatan, dan komponen yang lebih kecil dari ``area_min``
-    dibuang.
-
-    Args:
-        image_shape: Shape citra; hanya (H, W) yang dipakai.
-        keypoints: Keypoint SIFT.
-        inlier_matches: Pasangan inlier; ``queryIdx`` dan ``trainIdx`` menunjuk ke
-            ``keypoints``.
-        kp_radius: Jari-jari lingkaran minimum dalam piksel.
-        area_min: Luas minimum komponen dalam piksel.
-
-    Returns:
-        Mask ``uint8`` berdimensi (H, W) bernilai 0 atau 255.
+    Rujukan: paper sec:sift.
     """
     h, w = image_shape[:2]
     mask = np.zeros((h, w), dtype=np.uint8)

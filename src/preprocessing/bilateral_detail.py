@@ -12,20 +12,7 @@ def compute_bilateral_multiscale_detail(
     sigma_space: float = 1.0,
     sigma_color: float = 25.5,
 ) -> np.ndarray:
-    """Hitung lapisan detail ``D² = BF¹(I) − BF²(I)`` dari dua tingkat filter bilateral.
-
-    Tingkat kedua diterapkan pada hasil tingkat pertama dengan ``sigma_space``
-    dikali dua dan ``sigma_color`` dibagi dua.
-
-    Args:
-        image: Citra keabuan ``uint8``.
-        d: Diameter lingkungan piksel untuk kedua tingkat.
-        sigma_space: Simpangan baku spasial tingkat pertama.
-        sigma_color: Simpangan baku intensitas tingkat pertama.
-
-    Returns:
-        Lapisan detail ``float32`` berdimensi sama dengan ``image``.
-    """
+    """Hitung lapisan detail ``D² = BF¹(I) − BF²(I)`` dari dua tingkat filter bilateral."""
     bf1 = apply_bilateral_filter(
         image,
         d=d,

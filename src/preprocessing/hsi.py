@@ -4,18 +4,7 @@ import numpy as np
 
 
 def rgb_to_hsi(image_rgb: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Ubah citra RGB menjadi komponen hue, saturasi, dan intensitas.
-
-    Saturasi bernilai 0 bila R + G + B mendekati nol, dan penyebut hue diberi
-    tambahan 1e-7 supaya tidak terjadi pembagian dengan nol saat R = G = B.
-
-    Args:
-        image_rgb: Citra RGB ``uint8`` berdimensi (H, W, 3).
-
-    Returns:
-        Tuple ``(hue, saturation, intensity)`` bertipe ``float32``, masing-masing
-        dalam rentang [0, 1].
-    """
+    """Ubah citra RGB menjadi komponen hue, saturasi, dan intensitas."""
     img = image_rgb.astype(np.float32) / 255.0
     r, g, b = img[:, :, 0], img[:, :, 1], img[:, :, 2]
 

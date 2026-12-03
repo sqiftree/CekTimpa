@@ -13,23 +13,7 @@ def find_candidates(
     eps_val: float,
     d_min_sq: float,
 ) -> list[Candidate]:
-    """Cari hingga K tetangga fitur terdekat tiap blok dalam radius ε dan jarak spasial >= d_min.
-
-    Bila tetangga yang lolos batas spasial kurang dari K, jumlah tetangga yang dicari
-    digandakan sampai cukup atau seluruh blok sudah diperiksa. Pasangan yang sama
-    hanya dicatat sekali.
-
-    Args:
-        features: Vektor fitur berdimensi (N, D).
-        coords: Koordinat (y, x) blok berdimensi (N, 2).
-        k_neighbors: Jumlah tetangga K per blok.
-        eps_val: Ambang jarak fitur ε.
-        d_min_sq: Kuadrat jarak spasial minimum d_min².
-
-    Returns:
-        Daftar ``((i, j), dy, dx)`` dengan ``i < j`` dan (dy, dx) = koordinat blok
-        kueri dikurangi koordinat tetangganya.
-    """
+    """Cari hingga K tetangga fitur terdekat tiap blok dalam radius ε dan jarak spasial >= d_min."""
     n_blocks = len(features)
     tree = cKDTree(features)
     seen_pairs = set()

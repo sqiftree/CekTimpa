@@ -11,23 +11,7 @@ def extract_feature_b(
     sigma: float = 1.0,
     g_samples: int = 4,
 ) -> np.ndarray:
-    """Haluskan seluruh citra dengan Gaussian, lalu ambil sampel teratur di tiap blok.
-
-    Berbeda dengan fitur GS, piksel di luar blok ikut memengaruhi hasil penghalusan.
-
-    Args:
-        image_gray: Citra keabuan berdimensi (H, W).
-        coords: Koordinat (y, x) pojok kiri atas blok, berdimensi (N, 2).
-        block_size: Sisi blok B.
-        sigma: Simpangan baku kernel Gaussian.
-        g_samples: Jumlah sampel per sisi; langkah sampel ``B // g_samples``.
-
-    Returns:
-        Vektor fitur ``float32`` berdimensi (N, g_samples²).
-
-    Raises:
-        ValueError: Bila ``sigma`` tidak positif atau ``g_samples`` di luar [1, B].
-    """
+    """Haluskan seluruh citra dengan Gaussian, lalu ambil sampel teratur di tiap blok."""
     if not np.isfinite(sigma) or sigma <= 0 or not 1 <= g_samples <= block_size:
         raise ValueError("positive sigma and 1 <= g_samples <= B required")
     blurred = cv2.GaussianBlur(image_gray, (0, 0), sigmaX=sigma, sigmaY=sigma)

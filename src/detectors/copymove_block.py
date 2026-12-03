@@ -1,9 +1,4 @@
-"""Pipeline deteksi copy-move berbasis blok.
-
-Tahapannya: keabuan dan prafilter, pembagian blok, ekstraksi fitur, pencocokan
-leksikografis atau KD-tree dengan voting vektor pergeseran, lalu mask deteksi.
-Mode ``feature="KP"`` (SIFT/ORB lama) tetap tersedia tetapi tidak dievaluasi di paper.
-"""
+"""Pipeline deteksi copy-move berbasis blok."""
 
 import time
 from dataclasses import dataclass, field
@@ -26,13 +21,7 @@ FEATURE_TYPES = {"A", "B", "C", "D", "H", "DCT", "DCT_BILATERAL", "KP"}
 
 @dataclass
 class DetectionResult(BaseDetectionResult):
-    """Hasil deteksi blok, ditambah pasangan blok, vektor pergeseran, dan diagnostik.
-
-    Attributes:
-        pairs: Pasangan indeks blok ``(i, j)`` milik vektor pergeseran pemenang.
-        shifts: Vektor pergeseran pemenang (dy, dx), ``int32`` berdimensi (M, 2).
-        diagnostics: Hitungan tambahan; hanya diisi pada mode KP.
-    """
+    """Hasil deteksi blok, ditambah pasangan blok, vektor pergeseran, dan diagnostik."""
 
     pairs: list[tuple[int, int]] = field(default_factory=list)
     shifts: np.ndarray = field(default_factory=lambda: np.empty((0, 2), dtype=np.int32))
@@ -69,8 +58,7 @@ class _BlockConfig:
 
     @property
     def matching_eps(self) -> float:
-        # Varian alternate mendefinisikan epsilon bilateral dalam satuan koefisien
-        # mentah, sedangkan pencocok di sini mengukur jarak setelah dibagi Q.
+        # eps bilateral dalam satuan koefisien mentah, jarak di sini setelah dibagi Q.
         if self.feature_type == "DCT_BILATERAL" and self.scaling == "native":
             return self.eps / self.q_step
         return self.eps
@@ -226,24 +214,7 @@ def detect_copymove_block(
 ) -> DetectionResult:
     """Deteksi copy-move dengan pipeline berbasis blok.
 
-    Fitur A, GS (``feature="B"``, ``gaussian_context="block"``), dan DCT adalah metode
-    paper; parameternya ada di ``experiments/paper/results/best_config.json``. Paper
-    memakai ``match_method="lexsort"``, ``stride=1``, dan ``window=block_size``.
-
-    Args:
-        image: Citra RGB (H, W, 3) atau keabuan (H, W) bertipe ``uint8``.
-        config: Parameter pipeline. Kunci utama: ``feature``, ``block_size``,
-            ``stride``, ``min_std``, ``eps``, ``window``, ``d_min``, ``threshold_t``,
-            ``match_method``, ``shift_tol``, ``area_min``, dan parameter fitur
-            (``g_sub``, ``g_samples``, ``gaussian_sigma``, ``n_coeffs``). Kunci yang
-            tidak ada memakai nilai bawaan.
-
-    Returns:
-        Hasil deteksi dengan mask, pasangan blok, vektor pergeseran, waktu per
-        tahap, dan metadata (konfigurasi, jumlah blok, dimensi fitur).
-
-    Raises:
-        ValueError: Bila citra atau konfigurasi tidak valid.
+    Rujukan: paper sec:overview.
     """
     image = _as_rgb_uint8(image)
     if config is None:

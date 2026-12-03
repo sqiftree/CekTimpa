@@ -4,20 +4,9 @@ import numpy as np
 
 
 def extract_feature_a(blocks: np.ndarray, g_sub: int = 4) -> np.ndarray:
-    """Bagi tiap blok menjadi grid J × J sub-blok, lalu ambil rerata intensitas tiap sub-blok.
+    """Fitur A: rerata intensitas tiap sub-blok pada grid J × J.
 
-    Paper memakai J = 4 supaya A, GS, dan DCT sama-sama berdimensi 16 dan satu skala ε
-    bisa dibandingkan.
-
-    Args:
-        blocks: Blok keabuan berdimensi (N, B, B).
-        g_sub: Jumlah sub-blok per sisi J; harus membagi B.
-
-    Returns:
-        Vektor fitur ``float32`` berdimensi (N, J²), urut baris lalu kolom sub-blok.
-
-    Raises:
-        ValueError: Bila ``g_sub`` kurang dari 1 atau tidak membagi B.
+    Rujukan: paper eq:subblock_avg; Lin dkk. (2009).
     """
     n, b, _ = blocks.shape
     if g_sub < 1 or b % g_sub:

@@ -11,17 +11,7 @@ def apply_gaussian_noise(
 ) -> np.ndarray:
     """Tambahkan derau ``N(mean, sigma²)`` per piksel per kanal, lalu potong ke [0, 255].
 
-    Derau dibangkitkan ``np.random.RandomState(seed)`` agar hasilnya sama dengan
-    eksperimen paper untuk seed yang sama.
-
-    Args:
-        image: Citra ``uint8``.
-        mean: Rerata derau.
-        sigma: Simpangan baku derau.
-        seed: Seed pembangkit acak; ``None`` berarti acak.
-
-    Returns:
-        Citra ``uint8`` berderau.
+    Rujukan: paper eq:attack_noise.
     """
     rng = np.random.RandomState(seed)
     noise = rng.normal(mean, sigma, image.shape)

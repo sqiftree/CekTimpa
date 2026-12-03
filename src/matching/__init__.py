@@ -23,28 +23,7 @@ def match_features(
 ) -> tuple[list[tuple[int, int]], np.ndarray]:
     """Cari pasangan blok mirip, lalu pertahankan vektor pergeseran yang mendapat cukup suara.
 
-    Fitur dibagi ``q_step`` sebelum dicari pasangannya, sehingga ``eps`` berlaku pada
-    fitur yang sudah diskalakan.
-
-    Args:
-        features: Vektor fitur berdimensi (N, D).
-        coords: Koordinat (y, x) blok berdimensi (N, 2).
-        q_step: Faktor skala fitur Q; nilai di bawah 1e-4 dinaikkan ke 1e-4.
-        eps: Ambang jarak Euklides fitur ε.
-        window: Jumlah pembanding K per blok (minimal 2, maksimal N).
-        d_min: Jarak spasial minimum antara dua blok pasangan.
-        threshold_t: Ambang suara T untuk satu vektor pergeseran.
-        method: ``"lexsort"`` (dipakai paper) atau ``"kdtree"``.
-        shift_tol: Lebar bin vektor pergeseran dalam piksel.
-        reject_collinear: Bila True, buang kelompok pasangan yang tersusun segaris.
-
-    Returns:
-        Tuple ``(pairs, shifts)``: daftar pasangan indeks blok ``(i, j)`` dengan
-        ``i < j`` milik vektor pemenang, dan larik ``int32`` (M, 2) vektor pemenang
-        (dy, dx) urut suara terbanyak.
-
-    Raises:
-        ValueError: Bila ``method`` tidak dikenal.
+    Rujukan: paper sec:match.
     """
     if method not in {"kdtree", "lexsort"}:
         raise ValueError("method must be kdtree or lexsort")

@@ -1,8 +1,4 @@
-"""Ekstraksi fitur blok.
-
-Paper memakai fitur A (``feature_a``), GS (``feature_b_local``), dan DCT
-(``feature_dct``). Fitur lain tidak dievaluasi di paper.
-"""
+"""Ekstraksi fitur blok."""
 
 from .feature_a import extract_feature_a
 from .feature_b_image import extract_feature_b

@@ -5,14 +5,7 @@ import numpy as np
 
 
 def apply_histogram_equalization(image: np.ndarray) -> np.ndarray:
-    """Ratakan histogram; untuk citra RGB hanya kanal Y (YCrCb) yang diratakan.
-
-    Args:
-        image: Citra ``uint8`` keabuan atau RGB.
-
-    Returns:
-        Citra hasil ekualisasi dengan ruang warna yang sama.
-    """
+    """Ratakan histogram; untuk citra RGB hanya kanal Y (YCrCb) yang diratakan."""
     if image.ndim == 2:
         return cv2.equalizeHist(image)
 

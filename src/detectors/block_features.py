@@ -63,28 +63,7 @@ def extract_block_features(
     block_size: int,
     config: dict[str, Any],
 ) -> np.ndarray:
-    """Hitung vektor fitur blok untuk satu jenis fitur.
-
-    Fitur paper: ``"A"`` (rerata sub-blok, ``g_sub``), ``"B"`` dengan
-    ``gaussian_context="block"`` (GS, ``gaussian_sigma`` dan ``g_samples``), dan
-    ``"DCT"`` (``n_coeffs``, ``include_dc``). ``"C"``, ``"D"``, ``"H"``,
-    ``"DCT_BILATERAL"``, dan GS dengan konteks ``"image"`` tidak dievaluasi di paper.
-
-    Args:
-        feature_type: Nama fitur dalam huruf kapital.
-        blocks: Blok keabuan berdimensi (N, B, B).
-        coords: Koordinat (y, x) blok berdimensi (N, 2).
-        gray_image: Citra keabuan utuh; hanya dipakai oleh ``"DCT_BILATERAL"`` dan GS
-            dengan konteks ``"image"``, jadi boleh ``None`` untuk fitur lain.
-        block_size: Sisi blok B.
-        config: Parameter fitur; kunci yang tidak ada memakai nilai bawaan.
-
-    Returns:
-        Vektor fitur ``float32`` berdimensi (N, D).
-
-    Raises:
-        ValueError: Bila jenis fitur atau ``gaussian_context`` tidak dikenal.
-    """
+    """Hitung vektor fitur blok untuk satu jenis fitur."""
     if feature_type == "DCT_BILATERAL":
         return _dct_bilateral_features(blocks, coords, gray_image, block_size, config)
     if feature_type == "DCT":

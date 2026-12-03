@@ -10,10 +10,7 @@ from .similarity import estimate as estimate_similarity
 
 
 def _orient_pairs(pairs: Iterable[tuple[int, int]], points_xy: np.ndarray) -> list[tuple[int, int]]:
-    """Pasangan unik tanpa pasangan diri, diarahkan dari titik (x, y) yang lebih kecil.
-
-    Arah berdasarkan posisi menghindari arah sembarang dari indeks deskriptor.
-    """
+    """Pasangan unik tanpa pasangan diri, diarahkan dari titik (x, y) yang lebih kecil."""
     unique = sorted({(min(i, j), max(i, j)) for i, j in pairs if i != j})
     oriented = []
     for i, j in unique:
@@ -30,11 +27,7 @@ def _has_plausible_area(source: np.ndarray, target: np.ndarray) -> bool:
 
 
 def _is_spread_out(points: np.ndarray, min_inliers: int) -> bool:
-    """Titik harus menempati cukup banyak lokasi berbeda dan menyebar dua dimensi.
-
-    Lokasi dibulatkan ke grid 2 piksel; sebaran diukur dari nilai eigen terkecil
-    kovariansi posisi titik, bukan dari kemiripan deskriptor.
-    """
+    """Titik harus menempati cukup banyak lokasi berbeda dan menyebar dua dimensi."""
     locations = np.unique(np.rint(points / 2).astype(int), axis=0)
     if len(locations) < min_inliers:
         return False
@@ -52,26 +45,7 @@ def verify_geometric_pairs(
 ) -> tuple[list[tuple[int, int]], np.ndarray, list[np.ndarray]]:
     """Cari hingga ``max_models`` model geometri berturut-turut dan kumpulkan inliernya.
 
-    Tiap putaran mencocokkan satu model RANSAC pada sisa pasangan, membuang inliernya
-    dari sisa pasangan, lalu menerima model bila inliernya cukup, rasio luasnya wajar,
-    dan titik di kedua sisi menyebar dua dimensi pada lokasi yang berbeda.
-
-    Args:
-        pairs: Pasangan indeks titik ``(i, j)``.
-        points_xy: Koordinat (x, y) semua titik, ``float32`` berdimensi (N, 2).
-        min_inliers: Jumlah inlier minimum per model (minimal 4).
-        reprojection_error: Ambang galat reproyeksi dalam piksel.
-        max_models: Jumlah putaran RANSAC maksimum.
-        model: ``"similarity"`` atau ``"homography"`` (planar, eksperimental).
-
-    Returns:
-        Tuple ``(accepted, shifts, matrices)``: pasangan inlier unik ``(i, j)`` dengan
-        ``i < j`` terurut, median pergeseran (dy, dx) ``int32`` tiap model (bukan
-        parameter transformasi), dan matriks 3 × 3 tiap model.
-
-    Raises:
-        ValueError: Bila ``model`` tidak dikenal, ``min_inliers`` < 4, atau
-            ``reprojection_error`` tidak positif.
+    Rujukan: paper sec:sift; Fischler & Bolles (1981).
     """
     if model not in {"similarity", "homography"}:
         raise ValueError("model must be similarity or homography")
@@ -99,7 +73,6 @@ def verify_geometric_pairs(
         remaining = [(i, j) for i, j in remaining if tuple(sorted((i, j))) not in selected_pairs]
         if len(selected_pairs) < min_inliers:
             break
-        # Homografi di sini model planar, bukan bukti invariansi sudut pandang 3D.
         if not _has_plausible_area(source[keep], target[keep]):
             continue
         if all(_is_spread_out(points, min_inliers) for points in (source[keep], target[keep])):
@@ -121,18 +94,7 @@ def verify_similarity_pairs(
     reprojection_error: float = 3.0,
     max_models: int = 8,
 ) -> tuple[list[tuple[int, int]], np.ndarray]:
-    """Antarmuka lama: ``verify_geometric_pairs`` dengan model similarity tanpa matriks.
-
-    Args:
-        pairs: Pasangan indeks titik ``(i, j)``.
-        points_xy: Koordinat (x, y) semua titik.
-        min_inliers: Jumlah inlier minimum per model.
-        reprojection_error: Ambang galat reproyeksi dalam piksel.
-        max_models: Jumlah putaran RANSAC maksimum.
-
-    Returns:
-        Tuple ``(accepted, shifts)`` seperti pada ``verify_geometric_pairs``.
-    """
+    """Antarmuka lama: ``verify_geometric_pairs`` dengan model similarity tanpa matriks."""
     accepted, shifts, _ = verify_geometric_pairs(
         pairs, points_xy, min_inliers, reprojection_error, max_models
     )

@@ -6,14 +6,7 @@ import numpy as np
 def get_dct_matrix(b: int = 8) -> np.ndarray:
     """Bangun matriks DCT-II 1D ortonormal C berukuran b × b.
 
-    DCT 2D sebuah blok X adalah ``C @ X @ C.T``, sesuai Persamaan (1) dan (2)
-    Kaplan dkk. (2020).
-
-    Args:
-        b: Ukuran matriks.
-
-    Returns:
-        Matriks ``float32`` berdimensi (b, b).
+    Rujukan: Kaplan dkk. (2020).
     """
     c = np.zeros((b, b), dtype=np.float32)
     for u in range(b):
@@ -24,14 +17,7 @@ def get_dct_matrix(b: int = 8) -> np.ndarray:
 
 
 def get_zigzag_indices(b: int = 8) -> np.ndarray:
-    """Urutan indeks (baris, kolom) zigzag untuk matriks b × b, dimulai dari (0, 0).
-
-    Args:
-        b: Ukuran matriks.
-
-    Returns:
-        Larik ``int32`` berdimensi (b², 2).
-    """
+    """Urutan indeks (baris, kolom) zigzag untuk matriks b × b, dimulai dari (0, 0)."""
     rows, cols = b, b
     order = []
     for s in range(rows + cols - 1):
@@ -57,23 +43,9 @@ def extract_feature_dct_bilateral(
     detail_blocks: np.ndarray,
     p_ratio: float = 0.25,
 ) -> np.ndarray:
-    """Kalikan koefisien DCT blok dengan lapisan detail bilateral, lalu ambil P·B² koefisien zigzag.
+    """Kalikan koefisien DCT blok dengan detail bilateral, lalu ambil P·B² koefisien zigzag.
 
-    Langkahnya mengikuti Kaplan dkk. (2020): DCT-II 2D tiap blok (Persamaan 1),
-    perkalian elemen dengan blok detail bilateral (langkah 5), pemindaian zigzag
-    (langkah 6), dan pengambilan ``max(1, int(P·B²))`` koefisien pertama.
-
-    Args:
-        blocks: Blok keabuan berdimensi (N, B, B).
-        detail_blocks: Blok lapisan detail bilateral D² dengan shape yang sama.
-        p_ratio: Rasio koefisien P; 0,25 mengikuti Kaplan dkk. (2020).
-
-    Returns:
-        Vektor fitur ``float32`` berdimensi (N, max(1, int(P·B²))).
-
-    Raises:
-        ValueError: Bila shape blok tidak sama, blok tidak persegi, atau ``p_ratio``
-            di luar (0, 1].
+    Rujukan: Kaplan dkk. (2020).
     """
     if blocks.ndim != 3 or blocks.shape != detail_blocks.shape:
         raise ValueError("blocks and detail_blocks must have equal (N, B, B) shapes")

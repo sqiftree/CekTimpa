@@ -6,19 +6,7 @@ import numpy as np
 def extract_feature_d(
     blocks: np.ndarray, radial_bins: int | None = None, normalize: bool = False
 ) -> np.ndarray:
-    """Rerata magnitudo DFT 2D (setelah ``fftshift``) pada cincin jari-jari 1 sampai R.
-
-    Args:
-        blocks: Blok keabuan berdimensi (N, B, B).
-        radial_bins: Jumlah cincin R; ``None`` berarti B // 2.
-        normalize: Bila True, fitur dibagi B².
-
-    Returns:
-        Vektor fitur ``float32`` berdimensi (N, R).
-
-    Raises:
-        ValueError: Bila ``radial_bins`` di luar [1, B // 2].
-    """
+    """Rerata magnitudo DFT 2D (setelah ``fftshift``) pada cincin jari-jari 1 sampai R."""
     n, b, _ = blocks.shape
     fft_shifted = np.fft.fftshift(np.fft.fft2(blocks.astype(np.float32)), axes=(1, 2))
     mag = np.abs(fft_shifted)

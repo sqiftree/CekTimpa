@@ -19,17 +19,7 @@ __all__ = [
 
 
 def apply_prefilter(image: np.ndarray, filter_type: str = "none", **kwargs: Any) -> np.ndarray:
-    """Terapkan prafilter median atau Gaussian sebelum ekstraksi blok.
-
-    Args:
-        image: Citra ``uint8``, keabuan atau RGB.
-        filter_type: ``"median"``, ``"gaussian"``, atau nilai lain untuk tanpa filter.
-        **kwargs: ``ksize`` untuk median (bawaan 3) atau ``sigma`` untuk Gaussian
-            (bawaan 1,0).
-
-    Returns:
-        Citra hasil filter, atau ``image`` itu sendiri bila tanpa filter.
-    """
+    """Terapkan prafilter median atau Gaussian sebelum ekstraksi blok."""
     if filter_type == "median":
         return apply_median_prefilter(image, kwargs.get("ksize", 3))
     if filter_type == "gaussian":

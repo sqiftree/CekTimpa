@@ -4,14 +4,7 @@ import numpy as np
 
 
 def _classify_transform(H: np.ndarray | None) -> str:
-    """Golongkan matriks 3 × 3 menjadi translasi murni, affine, atau homografi planar.
-
-    Args:
-        H: Matriks transformasi 3 × 3, atau ``None`` bila tidak ada model.
-
-    Returns:
-        Deskripsi singkat beserta parameter (pergeseran, sudut, skala).
-    """
+    """Golongkan matriks 3 × 3 menjadi translasi murni, affine, atau homografi planar."""
     if H is None:
         return "Tidak Terdeteksi"
 
