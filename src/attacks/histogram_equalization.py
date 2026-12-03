@@ -1,5 +1,6 @@
 """Image degradation algorithm."""
 import cv2
+import numpy as np
 
 def apply_histogram_equalization(image: np.ndarray) -> np.ndarray:
     """

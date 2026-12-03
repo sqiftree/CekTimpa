@@ -1,5 +1,6 @@
 """Image degradation algorithm."""
 import cv2
+import numpy as np
 
 def apply_jpeg_compression(image: np.ndarray, quality: int = 75) -> np.ndarray:
     """

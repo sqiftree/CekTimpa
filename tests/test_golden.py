@@ -56,6 +56,12 @@ def test_golden_units(group):
     _assert_same(_load(group), cases.UNIT_GROUPS[group]())
 
 
+def test_src_attacks_match_paper_attacks():
+    import src.attacks
+
+    _assert_same(_load("attacks"), cases.attack_outputs(src.attacks))
+
+
 @pytest.mark.parametrize("name", sorted(cases.dataset_cases()))
 def test_golden_comofod(name):
     if not cases.dataset_available():

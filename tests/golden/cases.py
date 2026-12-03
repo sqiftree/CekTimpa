@@ -255,12 +255,13 @@ def synthetic_outputs() -> Outputs:
 
 
 # --------------------------------------------------------------------------- serangan
-def attack_outputs() -> Outputs:
+def attack_outputs(module: Any = paper_attacks) -> Outputs:
+    """Keluaran fungsi serangan; ``module`` bisa ``experiments.paper.lib.attacks`` atau ``src.attacks``."""
     rgb = textured_rgb(64, 80, seed=3)
     gray = rgb[:, :, 1].copy()
     out: Outputs = {"input/rgb": rgb, "input/gray": gray}
     for name, image in (("rgb", rgb), ("gray", gray)):
-        a = paper_attacks
+        a = module
         cases = {
             "gaussian_noise_s10_seed5": a.apply_gaussian_noise(image, sigma=10, seed=5),
             "gaussian_noise_m3_s2_seed9": a.apply_gaussian_noise(image, mean=3, sigma=2, seed=9),
