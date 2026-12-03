@@ -14,8 +14,9 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable, Dict
+from typing import Any
 
 import cv2
 import numpy as np
@@ -39,7 +40,7 @@ METHODS = ("A", "GS", "DCT", "SIFT")
 DATASET_SETS = ("001", "018", "036", "055", "079", "098", "118", "136", "162", "181")
 N_FEATURE_ROWS = 100
 
-Outputs = Dict[str, np.ndarray]
+Outputs = dict[str, np.ndarray]
 
 
 # --------------------------------------------------------------------------- encoding
@@ -94,12 +95,12 @@ def pairs_array(pairs) -> np.ndarray:
     return np.asarray(list(pairs), dtype=np.int64).reshape(-1, 2)
 
 
-def add(out: Outputs, prefix: str, values: Dict[str, Any]) -> None:
+def add(out: Outputs, prefix: str, values: dict[str, Any]) -> None:
     for key, value in values.items():
         out[f"{prefix}/{key}"] = encode(value)
 
 
-def block_result_fields(res, full: bool = True) -> Dict[str, Any]:
+def block_result_fields(res, full: bool = True) -> dict[str, Any]:
     fields = dict(
         mask=res.mask,
         boundary=res.boundary,
@@ -117,7 +118,7 @@ def block_result_fields(res, full: bool = True) -> Dict[str, Any]:
     return fields
 
 
-def sift_result_fields(res, full: bool = True) -> Dict[str, Any]:
+def sift_result_fields(res, full: bool = True) -> dict[str, Any]:
     keep = (lambda a: a) if full else digest
     return dict(
         mask=res.mask,
@@ -157,7 +158,7 @@ def textured_rgb(height: int, width: int, seed: int) -> np.ndarray:
     return image
 
 
-def synthetic_images() -> Dict[str, np.ndarray]:
+def synthetic_images() -> dict[str, np.ndarray]:
     """Dua citra sintetis kecil dengan seed tetap, agar uji jalan tanpa dataset."""
     first = textured_rgb(160, 160, seed=2026)
     second = textured_rgb(128, 176, seed=7)
@@ -165,12 +166,12 @@ def synthetic_images() -> Dict[str, np.ndarray]:
     return {"syn1": first, "syn2": second}
 
 
-def best_configs() -> Dict[str, dict]:
+def best_configs() -> dict[str, dict]:
     best = json.loads((RESULTS_DIR / "best_config.json").read_text())
     return {m: method_config(m, best) for m in METHODS}
 
 
-def dataset_cases() -> Dict[str, tuple]:
+def dataset_cases() -> dict[str, tuple]:
     """Nama berkas emas -> (set, label) untuk citra CoMoFoD."""
     return {
         f"comofod_{sid}_{'F' if label else 'O'}": (sid, label)
@@ -184,7 +185,9 @@ def dataset_available() -> bool:
 
 
 # --------------------------------------------------------------------------- per citra
-def method_outputs(image: np.ndarray, gt: np.ndarray, method: str, cfg: dict, full: bool) -> Outputs:
+def method_outputs(
+    image: np.ndarray, gt: np.ndarray, method: str, cfg: dict, full: bool
+) -> Outputs:
     """Keluaran satu metode paper pada satu citra."""
     from src.blocks import extract_blocks
     from src.detectors.block_features import extract_block_features
@@ -215,19 +218,26 @@ def method_outputs(image: np.ndarray, gt: np.ndarray, method: str, cfg: dict, fu
         if n >= 2:
             neighbors = min(max(int(cfg["window"]), 2), n)
             candidates = find_candidates(
-                features.astype(np.float32), coords, neighbors, float(cfg["eps"]),
+                features.astype(np.float32),
+                coords,
+                neighbors,
+                float(cfg["eps"]),
                 float(cfg["d_min"]) ** 2,
             )
         flat = np.asarray(
             [(i, j, sy, sx) for (i, j), sy, sx in candidates], dtype=np.int64
         ).reshape(-1, 4)
-        add(out, method, dict(
-            n_blocks=n,
-            coords=coords if full else digest(coords),
-            features_first100=features[:N_FEATURE_ROWS],
-            n_candidates=len(candidates),
-            candidates=flat if full else digest(flat),
-        ))
+        add(
+            out,
+            method,
+            dict(
+                n_blocks=n,
+                coords=coords if full else digest(coords),
+                features_first100=features[:N_FEATURE_ROWS],
+                n_candidates=len(candidates),
+                candidates=flat if full else digest(flat),
+            ),
+        )
     add(out, method, dict(pixel_metrics=calculate_pixel_metrics(res.mask, gt)))
     return out
 
@@ -256,7 +266,7 @@ def synthetic_outputs() -> Outputs:
 
 # --------------------------------------------------------------------------- serangan
 def attack_outputs(module: Any = paper_attacks) -> Outputs:
-    """Keluaran fungsi serangan; ``module`` bisa ``experiments.paper.lib.attacks`` atau ``src.attacks``."""
+    """Keluaran fungsi serangan dari ``experiments.paper.lib.attacks`` atau ``src.attacks``."""
     rgb = textured_rgb(64, 80, seed=3)
     gray = rgb[:, :, 1].copy()
     out: Outputs = {"input/rgb": rgb, "input/gray": gray}
@@ -290,30 +300,48 @@ def metric_outputs() -> Outputs:
     truth = (rs.rand(48, 40) > 0.5).astype(np.uint8) * 255
     jpeg_mask = rs.randint(0, 256, (16, 16)).astype(np.uint8)
     img_a = rs.randint(0, 256, (20, 24, 3)).astype(np.uint8)
-    img_b = np.clip(img_a.astype(np.int16) + rs.randint(-5, 6, img_a.shape), 0, 255).astype(np.uint8)
+    img_b = np.clip(img_a.astype(np.int16) + rs.randint(-5, 6, img_a.shape), 0, 255).astype(
+        np.uint8
+    )
     out: Outputs = {}
-    add(out, "pixel", dict(
-        random=calculate_pixel_metrics(pred, truth),
-        empty_pred=calculate_pixel_metrics(np.zeros_like(truth), truth),
-        empty_both=calculate_pixel_metrics(np.zeros_like(truth), np.zeros_like(truth)),
-        perfect=calculate_pixel_metrics(truth, truth),
-        bool_input=calculate_pixel_metrics(pred > 0, truth > 0),
-    ))
+    add(
+        out,
+        "pixel",
+        dict(
+            random=calculate_pixel_metrics(pred, truth),
+            empty_pred=calculate_pixel_metrics(np.zeros_like(truth), truth),
+            empty_both=calculate_pixel_metrics(np.zeros_like(truth), np.zeros_like(truth)),
+            perfect=calculate_pixel_metrics(truth, truth),
+            bool_input=calculate_pixel_metrics(pred > 0, truth > 0),
+        ),
+    )
     labels_pred = np.array([1, 0, 1, 1, 0, 0, 1, 0])
     labels_true = np.array([1, 0, 0, 1, 1, 0, 1, 0])
-    add(out, "image", dict(
-        mixed=calculate_image_metrics(labels_pred, labels_true),
-        one_class=calculate_image_metrics(np.array([1, 0, 1]), np.array([1, 1, 1])),
-    ))
-    add(out, "psnr", dict(
-        noisy=calculate_psnr(img_a, img_b),
-        identical=calculate_psnr(img_a, img_a),
-        normalized=calculate_psnr(img_a / 255.0, img_b / 255.0, data_range=1.0),
-    ))
-    add(out, "gt_mask", dict(
-        jpeg=prepare_ground_truth_mask(jpeg_mask, jpeg=True),
-        lossless=prepare_ground_truth_mask(truth),
-    ))
+    add(
+        out,
+        "image",
+        dict(
+            mixed=calculate_image_metrics(labels_pred, labels_true),
+            one_class=calculate_image_metrics(np.array([1, 0, 1]), np.array([1, 1, 1])),
+        ),
+    )
+    add(
+        out,
+        "psnr",
+        dict(
+            noisy=calculate_psnr(img_a, img_b),
+            identical=calculate_psnr(img_a, img_a),
+            normalized=calculate_psnr(img_a / 255.0, img_b / 255.0, data_range=1.0),
+        ),
+    )
+    add(
+        out,
+        "gt_mask",
+        dict(
+            jpeg=prepare_ground_truth_mask(jpeg_mask, jpeg=True),
+            lossless=prepare_ground_truth_mask(truth),
+        ),
+    )
     return out
 
 
@@ -365,28 +393,35 @@ def unit_outputs() -> Outputs:
 
     # preprocessing
     hue, sat, inten = rgb_to_hsi(rgb)
-    add(out, "pre", dict(
-        gray_intensity=to_grayscale(rgb, "intensity"),
-        gray_luminance=to_grayscale(rgb, "luminance"),
-        gray_default=to_grayscale(rgb),
-        gray_from_2d=to_grayscale(gray, "luminance"),
-        gray_from_float=to_grayscale(rgb.astype(np.float32) * 1.3, "intensity"),
-        lum_from_float=to_grayscale(rgb.astype(np.float32) * 1.3, "luminance"),
-        hsi_h=hue, hsi_s=sat, hsi_i=inten,
-        hsi_gray=np.stack(rgb_to_hsi(np.dstack([gray] * 3))),
-        prefilter_none=apply_prefilter(gray),
-        prefilter_median=apply_prefilter(gray, "median"),
-        prefilter_median5=apply_prefilter(gray, "median", ksize=5),
-        prefilter_gaussian=apply_prefilter(gray, "gaussian"),
-        prefilter_gaussian2=apply_prefilter(gray, "gaussian", sigma=2.0),
-        prefilter_rgb_gaussian=apply_prefilter(rgb, "gaussian"),
-        prefilter_unknown=apply_prefilter(gray, "bogus"),
-        bilateral=apply_bilateral_filter(gray),
-        bilateral_custom=apply_bilateral_filter(gray, d=5, sigma_color=40.0, sigma_space=2.0),
-        bilateral_detail=compute_bilateral_multiscale_detail(gray),
-        bilateral_detail_custom=compute_bilateral_multiscale_detail(
-            gray, d=5, sigma_space=1.5, sigma_color=30.0),
-    ))
+    add(
+        out,
+        "pre",
+        dict(
+            gray_intensity=to_grayscale(rgb, "intensity"),
+            gray_luminance=to_grayscale(rgb, "luminance"),
+            gray_default=to_grayscale(rgb),
+            gray_from_2d=to_grayscale(gray, "luminance"),
+            gray_from_float=to_grayscale(rgb.astype(np.float32) * 1.3, "intensity"),
+            lum_from_float=to_grayscale(rgb.astype(np.float32) * 1.3, "luminance"),
+            hsi_h=hue,
+            hsi_s=sat,
+            hsi_i=inten,
+            hsi_gray=np.stack(rgb_to_hsi(np.dstack([gray] * 3))),
+            prefilter_none=apply_prefilter(gray),
+            prefilter_median=apply_prefilter(gray, "median"),
+            prefilter_median5=apply_prefilter(gray, "median", ksize=5),
+            prefilter_gaussian=apply_prefilter(gray, "gaussian"),
+            prefilter_gaussian2=apply_prefilter(gray, "gaussian", sigma=2.0),
+            prefilter_rgb_gaussian=apply_prefilter(rgb, "gaussian"),
+            prefilter_unknown=apply_prefilter(gray, "bogus"),
+            bilateral=apply_bilateral_filter(gray),
+            bilateral_custom=apply_bilateral_filter(gray, d=5, sigma_color=40.0, sigma_space=2.0),
+            bilateral_detail=compute_bilateral_multiscale_detail(gray),
+            bilateral_detail_custom=compute_bilateral_multiscale_detail(
+                gray, d=5, sigma_space=1.5, sigma_color=30.0
+            ),
+        ),
+    )
 
     # blocks
     for name, kwargs in {
@@ -408,32 +443,36 @@ def unit_outputs() -> Outputs:
     blocks8, coords8 = extract_blocks(gray, block_size=8, stride=1)
     blocks16, coords16 = extract_blocks(gray, block_size=16, stride=3)
     detail = compute_bilateral_multiscale_detail(gray)
-    detail8 = np.stack([detail[y:y + 8, x:x + 8] for y, x in coords8])
-    add(out, "features", dict(
-        a_g4=extract_feature_a(blocks8),
-        a_g2=extract_feature_a(blocks8, g_sub=2),
-        a_b16=extract_feature_a(blocks16),
-        b_image=extract_feature_b(gray, coords8, block_size=8),
-        b_image_b16=extract_feature_b(gray, coords16, block_size=16, sigma=0.7, g_samples=3),
-        b_local=extract_feature_b_local(blocks8),
-        b_local_custom=extract_feature_b_local(blocks16, sigma=1.7, g_samples=5),
-        c=extract_feature_c(blocks8),
-        c_norm=extract_feature_c(blocks16, low_freq_l=3, normalize=True),
-        d=extract_feature_d(blocks8),
-        d_bins=extract_feature_d(blocks16, radial_bins=5, normalize=True),
-        h=extract_feature_h(blocks8),
-        dct=extract_feature_dct(blocks8),
-        dct_dc=extract_feature_dct(blocks8, n_coeffs=10, include_dc=True),
-        dct_b16=extract_feature_dct(blocks16, n_coeffs=30),
-        dct_bilateral=extract_feature_dct_bilateral(blocks8, detail8),
-        dct_bilateral_p=extract_feature_dct_bilateral(blocks8, detail8, p_ratio=0.4),
-        dct_matrix8=get_dct_matrix(),
-        dct_matrix5=get_dct_matrix(5),
-        zigzag8=get_zigzag_indices(),
-        zigzag5=get_zigzag_indices(5),
-        standardized=standardize_feature_vectors(extract_feature_a(blocks8)),
-        standardized_const=standardize_feature_vectors(np.ones((5, 3)) * [1, 2, 3]),
-    ))
+    detail8 = np.stack([detail[y : y + 8, x : x + 8] for y, x in coords8])
+    add(
+        out,
+        "features",
+        dict(
+            a_g4=extract_feature_a(blocks8),
+            a_g2=extract_feature_a(blocks8, g_sub=2),
+            a_b16=extract_feature_a(blocks16),
+            b_image=extract_feature_b(gray, coords8, block_size=8),
+            b_image_b16=extract_feature_b(gray, coords16, block_size=16, sigma=0.7, g_samples=3),
+            b_local=extract_feature_b_local(blocks8),
+            b_local_custom=extract_feature_b_local(blocks16, sigma=1.7, g_samples=5),
+            c=extract_feature_c(blocks8),
+            c_norm=extract_feature_c(blocks16, low_freq_l=3, normalize=True),
+            d=extract_feature_d(blocks8),
+            d_bins=extract_feature_d(blocks16, radial_bins=5, normalize=True),
+            h=extract_feature_h(blocks8),
+            dct=extract_feature_dct(blocks8),
+            dct_dc=extract_feature_dct(blocks8, n_coeffs=10, include_dc=True),
+            dct_b16=extract_feature_dct(blocks16, n_coeffs=30),
+            dct_bilateral=extract_feature_dct_bilateral(blocks8, detail8),
+            dct_bilateral_p=extract_feature_dct_bilateral(blocks8, detail8, p_ratio=0.4),
+            dct_matrix8=get_dct_matrix(),
+            dct_matrix5=get_dct_matrix(5),
+            zigzag8=get_zigzag_indices(),
+            zigzag5=get_zigzag_indices(5),
+            standardized=standardize_feature_vectors(extract_feature_a(blocks8)),
+            standardized_const=standardize_feature_vectors(np.ones((5, 3)) * [1, 2, 3]),
+        ),
+    )
     selector_cfg = dict(g_sub=4, g_samples=4, n_coeffs=16, gaussian_sigma=1.0)
     for name, (ftype, extra) in {
         "A": ("A", {}),
@@ -448,19 +487,24 @@ def unit_outputs() -> Outputs:
     }.items():
         cfg = dict(selector_cfg, **extra)
         out[f"selector/{name}"] = extract_block_features(ftype, blocks8, coords8, gray, 8, cfg)
-    out["selector/A_no_image"] = extract_block_features("A", blocks8, coords8, None, 8, selector_cfg)
+    out["selector/A_no_image"] = extract_block_features(
+        "A", blocks8, coords8, None, 8, selector_cfg
+    )
 
     # matching
     feats = extract_feature_a(blocks8)
     for method, finder in (("kdtree", kdtree_candidates), ("lexsort", lexsort_candidates)):
-        cands = finder(feats, coords8, 8, 3.0, 20.0 ** 2)
+        cands = finder(feats, coords8, 8, 3.0, 20.0**2)
         flat_c = np.asarray([(i, j, sy, sx) for (i, j), sy, sx in cands], np.int64).reshape(-1, 4)
         out[f"match/{method}_candidates"] = flat_c
         for tol in (1, 3):
             for collinear in (False, True):
                 pairs, shifts = select_winners(cands, coords8, 5, tol, collinear)
-                add(out, f"match/{method}_winners_tol{tol}_col{int(collinear)}",
-                    dict(pairs=pairs_array(pairs), shifts=shifts))
+                add(
+                    out,
+                    f"match/{method}_winners_tol{tol}_col{int(collinear)}",
+                    dict(pairs=pairs_array(pairs), shifts=shifts),
+                )
         for kwargs_name, kwargs in {
             "default": dict(),
             "paper": dict(q_step=1.0, eps=4.71, window=8, d_min=20.0, threshold_t=5),
@@ -468,26 +512,49 @@ def unit_outputs() -> Outputs:
             "collinear": dict(eps=3.0, d_min=10.0, threshold_t=3, reject_collinear=True),
         }.items():
             pairs, shifts = match_features(feats, coords8, method=method, **kwargs)
-            add(out, f"match/{method}_match_{kwargs_name}",
-                dict(pairs=pairs_array(pairs), shifts=shifts))
+            add(
+                out,
+                f"match/{method}_match_{kwargs_name}",
+                dict(pairs=pairs_array(pairs), shifts=shifts),
+            )
     # pola periodik + derau: banyak vektor pergeseran berbeda untuk voting
     rs = np.random.RandomState(13)
     yy, xx = np.mgrid[:80, :80]
-    periodic = (120 + 60 * np.sin(2 * np.pi * xx / 12) + 40 * np.cos(2 * np.pi * yy / 16)
-                + rs.normal(0, 1.5, (80, 80))).clip(0, 255).astype(np.uint8)
+    periodic = (
+        (
+            120
+            + 60 * np.sin(2 * np.pi * xx / 12)
+            + 40 * np.cos(2 * np.pi * yy / 16)
+            + rs.normal(0, 1.5, (80, 80))
+        )
+        .clip(0, 255)
+        .astype(np.uint8)
+    )
     pblocks, pcoords = extract_blocks(periodic, block_size=8, stride=2)
     pfeats = extract_feature_a(pblocks)
     for method, finder in (("kdtree", kdtree_candidates), ("lexsort", lexsort_candidates)):
-        cands = finder(pfeats, pcoords, 6, 6.0, 12.0 ** 2)
+        cands = finder(pfeats, pcoords, 6, 6.0, 12.0**2)
         flat_c = np.asarray([(i, j, sy, sx) for (i, j), sy, sx in cands], np.int64).reshape(-1, 4)
         out[f"match_periodic/{method}_candidates"] = flat_c
         for tol in (1, 2, 5):
             for collinear in (False, True):
                 pairs, shifts = select_winners(cands, pcoords, 3, tol, collinear)
-                add(out, f"match_periodic/{method}_winners_tol{tol}_col{int(collinear)}",
-                    dict(pairs=pairs_array(pairs), shifts=shifts))
-        pairs, shifts = match_features(pfeats, pcoords, q_step=1.5, eps=4.0, window=6, d_min=12.0,
-                                       threshold_t=3, method=method, shift_tol=2)
+                add(
+                    out,
+                    f"match_periodic/{method}_winners_tol{tol}_col{int(collinear)}",
+                    dict(pairs=pairs_array(pairs), shifts=shifts),
+                )
+        pairs, shifts = match_features(
+            pfeats,
+            pcoords,
+            q_step=1.5,
+            eps=4.0,
+            window=6,
+            d_min=12.0,
+            threshold_t=3,
+            method=method,
+            shift_tol=2,
+        )
         add(out, f"match_periodic/{method}_match", dict(pairs=pairs_array(pairs), shifts=shifts))
         mask = build_detection_mask(periodic.shape, pairs, pcoords, block_size=8, area_min=40)
         out[f"match_periodic/{method}_mask"] = mask
@@ -495,36 +562,52 @@ def unit_outputs() -> Outputs:
     pairs, shifts = match_features(feats[:1], coords8[:1])
     add(out, "match/single", dict(pairs=pairs_array(pairs), shifts=shifts))
     out["match/shift_keys"] = np.asarray(
-        [shift_key(sy, sx, tol) for sy, sx in [(3, 4), (-3, 4), (0, -5), (0, 5), (-7, -2), (5, 5)]
-         for tol in (1, 2, 4)], np.int64)
+        [
+            shift_key(sy, sx, tol)
+            for sy, sx in [(3, 4), (-3, 4), (0, -5), (0, 5), (-7, -2), (5, 5)]
+            for tol in (1, 2, 4)
+        ],
+        np.int64,
+    )
     line_coords = np.array([[0, i] for i in range(10)] + [[i, i] for i in range(10)])
-    out["match/collinear"] = np.asarray([
-        _filter_collinear_cluster([(i, 0) for i in range(10)], line_coords),
-        _filter_collinear_cluster([(i, 0) for i in range(10, 20)], line_coords, 0.5),
-        _filter_collinear_cluster([(i, 0) for i in range(10, 20)], line_coords, 5.0),
-        _filter_collinear_cluster([(0, 1), (1, 2)], line_coords),
-    ])
+    out["match/collinear"] = np.asarray(
+        [
+            _filter_collinear_cluster([(i, 0) for i in range(10)], line_coords),
+            _filter_collinear_cluster([(i, 0) for i in range(10, 20)], line_coords, 0.5),
+            _filter_collinear_cluster([(i, 0) for i in range(10, 20)], line_coords, 5.0),
+            _filter_collinear_cluster([(0, 1), (1, 2)], line_coords),
+        ]
+    )
 
     # postprocess
-    pairs, _ = match_features(feats, coords8, eps=3.0, window=8, d_min=20.0, threshold_t=5,
-                              method="lexsort")
+    pairs, _ = match_features(
+        feats, coords8, eps=3.0, window=8, d_min=20.0, threshold_t=5, method="lexsort"
+    )
     mask = build_detection_mask(gray.shape, pairs, coords8, block_size=8, area_min=50)
-    add(out, "post", dict(
-        mask=mask,
-        mask_area0=build_detection_mask(gray.shape, pairs, coords8, block_size=8, area_min=0),
-        mask_default=build_detection_mask(gray.shape, pairs[:3], coords8),
-        mask_empty=build_detection_mask(gray.shape, [], coords8),
-        boundary=extract_boundary(mask),
-        boundary_empty=extract_boundary(np.zeros_like(mask)),
-    ))
+    add(
+        out,
+        "post",
+        dict(
+            mask=mask,
+            mask_area0=build_detection_mask(gray.shape, pairs, coords8, block_size=8, area_min=0),
+            mask_default=build_detection_mask(gray.shape, pairs[:3], coords8),
+            mask_empty=build_detection_mask(gray.shape, [], coords8),
+            boundary=extract_boundary(mask),
+            boundary_empty=extract_boundary(np.zeros_like(mask)),
+        ),
+    )
 
     # utils
-    add(out, "utils", dict(
-        overlay=create_overlay(rgb, mask, extract_boundary(mask)),
-        overlay_alpha=create_overlay(rgb, mask, extract_boundary(mask), alpha=0.7),
-        shift_lines=draw_shift_lines(rgb, pairs, coords8, block_size=8),
-        shift_lines_few=draw_shift_lines(rgb, pairs, coords8, block_size=8, max_lines=3),
-    ))
+    add(
+        out,
+        "utils",
+        dict(
+            overlay=create_overlay(rgb, mask, extract_boundary(mask)),
+            overlay_alpha=create_overlay(rgb, mask, extract_boundary(mask), alpha=0.7),
+            shift_lines=draw_shift_lines(rgb, pairs, coords8, block_size=8),
+            shift_lines_few=draw_shift_lines(rgb, pairs, coords8, block_size=8, max_lines=3),
+        ),
+    )
 
     # geometric
     rs = np.random.RandomState(21)
@@ -538,26 +621,34 @@ def unit_outputs() -> Outputs:
     for model in ("similarity", "homography"):
         cv2.setRNGSeed(0)
         accepted, shifts, matrices = verify_geometric_pairs(geo_pairs, points, model=model)
-        add(out, f"geo/{model}", dict(
-            pairs=pairs_array(accepted), shifts=shifts,
-            matrices=np.asarray(matrices, np.float64).reshape(-1, 3, 3)))
+        add(
+            out,
+            f"geo/{model}",
+            dict(
+                pairs=pairs_array(accepted),
+                shifts=shifts,
+                matrices=np.asarray(matrices, np.float64).reshape(-1, 3, 3),
+            ),
+        )
     cv2.setRNGSeed(0)
-    accepted, shifts = verify_similarity_pairs(geo_pairs, points, min_inliers=5,
-                                               reprojection_error=2.0, max_models=2)
+    accepted, shifts = verify_similarity_pairs(
+        geo_pairs, points, min_inliers=5, reprojection_error=2.0, max_models=2
+    )
     add(out, "geo/similarity_compat", dict(pairs=pairs_array(accepted), shifts=shifts))
 
     # transform description
-    out["transform/descriptions"] = np.asarray([
-        _classify_transform(None),
-        _classify_transform(np.array([[1, 0, 5.5], [0, 1, -3.25], [0, 0, 1]], float)),
-        _classify_transform(np.array([[0.9, -0.3, 1], [0.3, 0.9, 2], [0, 0, 1]], float)),
-        _classify_transform(np.array([[1, 0, 0], [0, 1, 0], [1e-3, 0, 1]], float)),
-    ])
+    out["transform/descriptions"] = np.asarray(
+        [
+            _classify_transform(None),
+            _classify_transform(np.array([[1, 0, 5.5], [0, 1, -3.25], [0, 0, 1]], float)),
+            _classify_transform(np.array([[0.9, -0.3, 1], [0.3, 0.9, 2], [0, 0, 1]], float)),
+            _classify_transform(np.array([[1, 0, 0], [0, 1, 0], [1e-3, 0, 1]], float)),
+        ]
+    )
 
     # detektor blok: semua jenis fitur dan opsi
     det_rgb = textured_rgb(112, 112, seed=5)
-    base = dict(block_size=8, stride=2, d_min=20.0, threshold_t=4, eps=3.0, window=8,
-                area_min=30)
+    base = dict(block_size=8, stride=2, d_min=20.0, threshold_t=4, eps=3.0, window=8, area_min=30)
     variants = {
         "A_kdtree": dict(feature="A"),
         "A_lexsort": dict(feature="A", match_method="lexsort"),
@@ -584,8 +675,11 @@ def unit_outputs() -> Outputs:
     cv2.setRNGSeed(0)
     add(out, "detect_block/defaults", block_result_fields(detect_copymove_block(det_rgb)))
     cv2.setRNGSeed(0)
-    add(out, "detect_block/gray_input",
-        block_result_fields(detect_copymove_block(det_rgb[:, :, 0].copy(), dict(base))))
+    add(
+        out,
+        "detect_block/gray_input",
+        block_result_fields(detect_copymove_block(det_rgb[:, :, 0].copy(), dict(base))),
+    )
 
     # detektor SIFT
     sift_rgb = textured_rgb(160, 160, seed=2026)
@@ -598,43 +692,59 @@ def unit_outputs() -> Outputs:
         cv2.setRNGSeed(0)
         add(out, f"detect_sift/{name}", sift_result_fields(detect_copymove_sift(sift_rgb, cfg)))
     cv2.setRNGSeed(0)
-    add(out, "detect_sift/gray_input",
-        sift_result_fields(detect_copymove_sift(sift_rgb[:, :, 1].copy())))
+    add(
+        out,
+        "detect_sift/gray_input",
+        sift_result_fields(detect_copymove_sift(sift_rgb[:, :, 1].copy())),
+    )
     flat_rgb = np.full((64, 64, 3), 120, np.uint8)
     cv2.setRNGSeed(0)
     add(out, "detect_sift/flat", sift_result_fields(detect_copymove_sift(flat_rgb)))
 
     # registry
-    for method, cfg in (("sift", None), ("block", dict(base, feature="A")),
-                        ("bilateral", dict(base)), ("dct_bilateral", dict(base))):
+    for method, cfg in (
+        ("sift", None),
+        ("block", dict(base, feature="A")),
+        ("bilateral", dict(base)),
+        ("dct_bilateral", dict(base)),
+    ):
         cv2.setRNGSeed(0)
         res = detect_copymove(det_rgb, method=method, config=cfg)
         fields = sift_result_fields(res) if method == "sift" else block_result_fields(res)
         add(out, f"registry/{method}", fields)
     cv2.setRNGSeed(0)
     res = get_detector(" Block ", default_config=dict(base, feature="DCT", eps=1.0)).detect(
-        det_rgb, dict(threshold_t=5))
+        det_rgb, dict(threshold_t=5)
+    )
     add(out, "registry/get_detector_block", block_result_fields(res))
 
     # keypoint helpers
     sift = cv2.SIFT_create(nfeatures=200)
     keypoints = sift.detect(cv2.cvtColor(sift_rgb, cv2.COLOR_RGB2GRAY), None)
     matches = [cv2.DMatch(i, len(keypoints) - 1 - i, 0) for i in range(min(40, len(keypoints)))]
-    add(out, "keypoint", dict(
-        sift_mask=_build_sift_mask(sift_rgb.shape, keypoints, matches),
-        sift_mask_r5=_build_sift_mask(sift_rgb.shape, keypoints, matches[:5], kp_radius=5,
-                                      area_min=0),
-        sift_mask_empty=_build_sift_mask(sift_rgb.shape, keypoints, []),
-        draw=_draw_self_matches(sift_rgb, keypoints, matches),
-        draw_step=_draw_self_matches(sift_rgb, keypoints, matches, max_lines=7),
-        draw_empty=_draw_self_matches(sift_rgb, keypoints, []),
-    ))
+    add(
+        out,
+        "keypoint",
+        dict(
+            sift_mask=_build_sift_mask(sift_rgb.shape, keypoints, matches),
+            sift_mask_r5=_build_sift_mask(
+                sift_rgb.shape, keypoints, matches[:5], kp_radius=5, area_min=0
+            ),
+            sift_mask_empty=_build_sift_mask(sift_rgb.shape, keypoints, []),
+            draw=_draw_self_matches(sift_rgb, keypoints, matches),
+            draw_step=_draw_self_matches(sift_rgb, keypoints, matches, max_lines=7),
+            draw_empty=_draw_self_matches(sift_rgb, keypoints, []),
+        ),
+    )
 
     # preset adaptif
     presets = {}
     for name, image in {
-        "small_rgb": det_rgb, "gray": det_rgb[:, :, 0].copy(), "flat": flat_rgb,
-        "large": cv2.resize(det_rgb, (700, 1300)), "huge": cv2.resize(det_rgb, (1700, 1650)),
+        "small_rgb": det_rgb,
+        "gray": det_rgb[:, :, 0].copy(),
+        "flat": flat_rgb,
+        "large": cv2.resize(det_rgb, (700, 1300)),
+        "huge": cv2.resize(det_rgb, (1700, 1650)),
         "mid": cv2.resize(det_rgb, (300, 600)),
     }.items():
         for feature in ("A", "SIFT", "KP", "DCT"):
@@ -648,7 +758,7 @@ def unit_outputs() -> Outputs:
     return compact(out)
 
 
-UNIT_GROUPS: Dict[str, Callable[[], Outputs]] = {
+UNIT_GROUPS: dict[str, Callable[[], Outputs]] = {
     "units": unit_outputs,
     "attacks": attack_outputs,
     "metrics": metric_outputs,

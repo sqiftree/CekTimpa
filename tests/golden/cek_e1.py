@@ -37,9 +37,7 @@ def main(set_ids: list[str]) -> int:
     category = parse_comofod_readme()
     (cond,) = build_conditions("e1")
     with open(RESULTS_DIR / "e1.csv", newline="") as f:
-        expected = {
-            (r["set"], r["label"], r["metode"]): _as_text(r) for r in csv.DictReader(f)
-        }
+        expected = {(r["set"], r["label"], r["metode"]): _as_text(r) for r in csv.DictReader(f)}
     n_rows = n_diff = 0
     for set_id in set_ids:
         for label in (1, 0):

@@ -48,11 +48,18 @@ def main() -> int:
             _save(name, partial(cases.comofod_outputs, set_id, label), args.force)
     else:
         print("dataset CoMoFoD tidak ditemukan, kasus dataset dilewati")
-    commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True,
-                            cwd=cases.ROOT).stdout.strip()
-    meta = dict(commit=commit, python=sys.version.split()[0], numpy=np.__version__,
-                opencv=cv2.__version__, scipy=scipy.__version__,
-                platform=platform.platform(), dataset_sets=list(cases.DATASET_SETS))
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=cases.ROOT
+    ).stdout.strip()
+    meta = dict(
+        commit=commit,
+        python=sys.version.split()[0],
+        numpy=np.__version__,
+        opencv=cv2.__version__,
+        scipy=scipy.__version__,
+        platform=platform.platform(),
+        dataset_sets=list(cases.DATASET_SETS),
+    )
     (cases.GOLDEN_DIR / "meta.json").write_text(json.dumps(meta, indent=2) + "\n")
     return 0
 
