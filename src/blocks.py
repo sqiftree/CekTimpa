@@ -1,13 +1,41 @@
-"""
-Modul Partisi & Ekstraksi Blok (Neighborhood Concept)
-Materi PCD:
-- Image Representation, Sampling & Neighborhood Operations
-- Spatial Filtering & Variance Analysis (Penapisan Latar Belakang Polos / Langit)
-- 2D Gradient & Structure Tensor Analysis (Fokus Objek 2D / Penekanan Garis 1D)
-"""
+"""Pembagian citra menjadi blok bertumpuk dan penyaringan blok datar."""
 
-from typing import Tuple
 import numpy as np
+
+
+def _empty_blocks(block_size: int, dtype: np.dtype) -> tuple[np.ndarray, np.ndarray]:
+    return (
+        np.empty((0, block_size, block_size), dtype=dtype),
+        np.empty((0, 2), dtype=np.int32),
+    )
+
+
+def _block_coords(height: int, width: int, block_size: int, stride: int) -> np.ndarray:
+    """Koordinat (y, x) pojok kiri atas semua blok, urut baris lalu kolom."""
+    y_indices = np.arange(0, height - block_size + 1, stride, dtype=np.int32)
+    x_indices = np.arange(0, width - block_size + 1, stride, dtype=np.int32)
+    grid_y, grid_x = np.meshgrid(y_indices, x_indices, indexing="ij")
+    return np.stack([grid_y.ravel(), grid_x.ravel()], axis=1)
+
+
+def _min_gradient_2d(blocks: np.ndarray) -> np.ndarray:
+    """Akar nilai eigen terkecil tensor struktur gradien tiap blok.
+
+    Nilainya kecil bila blok datar atau hanya berisi tepi satu arah (garis lurus),
+    dan besar bila blok bertekstur ke dua arah.
+    """
+    blocks_f = blocks.astype(np.float32)
+    gy = np.diff(blocks_f, axis=1)[:, :, :-1]
+    gx = np.diff(blocks_f, axis=2)[:, :-1, :]
+
+    j_yy = np.mean(gy * gy, axis=(1, 2))
+    j_xx = np.mean(gx * gx, axis=(1, 2))
+    j_yx = np.mean(gy * gx, axis=(1, 2))
+
+    trace = j_yy + j_xx
+    disc = np.sqrt(np.maximum(0.0, (j_yy - j_xx) ** 2 + 4.0 * (j_yx**2)))
+    lambda2 = 0.5 * (trace - disc)
+    return np.sqrt(np.maximum(0.0, lambda2))
 
 
 def extract_blocks(
@@ -15,79 +43,47 @@ def extract_blocks(
     block_size: int = 16,
     stride: int = 2,
     min_std: float = 0.0,
-    min_grad_2d: float = 0.0
-) -> Tuple[np.ndarray, np.ndarray]:
-    """
-    Mengekstrak blok-blok bertumpuk (overlapping blocks) ukuran B x B dengan langkah stride s,
-    dilengkapi penyaringan variansi lokal (min_std) dan variasi gradien 2D (min_grad_2d).
+    min_grad_2d: float = 0.0,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Ambil semua blok B × B bertumpuk dengan langkah ``stride``, lalu saring blok datar.
+
+    Blok dengan simpangan baku populasi di bawah ``min_std`` dibuang. Filter
+    ``min_grad_2d`` (tensor struktur) tidak dipakai di paper.
 
     Args:
-        image_channel: Citra 2D skala keabuan berdimensi (H, W).
-        block_size: Panjang sisi blok persegi B (default: 16).
-        stride: Jarak langkah pergeseran jendela s (default: 2).
-        min_std: Ambang batas simpangan baku minimum untuk membuang area polos (langit/tembok).
-        min_grad_2d: Ambang batas variasi gradien 2D minimum untuk menekan garis lurus 1D
-                     dan memfokuskan deteksi pada objek bertekstur.
+        image_channel: Citra keabuan berdimensi (H, W).
+        block_size: Sisi blok B.
+        stride: Langkah geser s antarblok.
+        min_std: Ambang simpangan baku τ_σ; 0 berarti filter mati.
+        min_grad_2d: Ambang akar nilai eigen terkecil tensor struktur; 0 berarti
+            filter mati.
 
     Returns:
-        blocks: np.ndarray shape (N, B, B)
-        coords: np.ndarray shape (N, 2) koordinat (y, x) pojok kiri atas tiap blok
+        Tuple ``(blocks, coords)``: ``blocks`` berdimensi (N, B, B) dengan tipe
+        ``image_channel``, dan ``coords`` ``int32`` berdimensi (N, 2) berisi (y, x) pojok
+        kiri atas tiap blok, urut baris lalu kolom.
+
+    Raises:
+        ValueError: Bila ``block_size`` atau ``stride`` kurang dari 1.
     """
     if block_size < 1 or stride < 1:
         raise ValueError("block_size and stride must be positive")
     h, w = image_channel.shape[:2]
     if h < block_size or w < block_size:
-        return (
-            np.empty((0, block_size, block_size), dtype=image_channel.dtype),
-            np.empty((0, 2), dtype=np.int32)
-        )
+        return _empty_blocks(block_size, image_channel.dtype)
 
-    y_indices = np.arange(0, h - block_size + 1, stride, dtype=np.int32)
-    x_indices = np.arange(0, w - block_size + 1, stride, dtype=np.int32)
-
-    # Grid koordinat (y, x)
-    grid_y, grid_x = np.meshgrid(y_indices, x_indices, indexing="ij")
-    coords = np.stack([grid_y.ravel(), grid_x.ravel()], axis=1)
-
-    n_blocks = len(coords)
-    if n_blocks == 0:
-        return (
-            np.empty((0, block_size, block_size), dtype=image_channel.dtype),
-            np.empty((0, 2), dtype=np.int32)
-        )
-
-    # Ekstraksi blok secara efisien
-    blocks = np.empty((n_blocks, block_size, block_size), dtype=image_channel.dtype)
-    for i in range(n_blocks):
-        y, x = coords[i]
+    coords = _block_coords(h, w, block_size, stride)
+    blocks = np.empty((len(coords), block_size, block_size), dtype=image_channel.dtype)
+    for i, (y, x) in enumerate(coords):
         blocks[i] = image_channel[y : y + block_size, x : x + block_size]
 
-    # Penyaringan blok jika min_std > 0 atau min_grad_2d > 0
-    valid_mask = np.ones(n_blocks, dtype=bool)
-
+    valid = np.ones(len(coords), dtype=bool)
     if min_std > 0.0:
-        stds = np.std(blocks, axis=(1, 2))
-        valid_mask &= (stds >= min_std)
+        valid &= np.std(blocks, axis=(1, 2)) >= min_std
+    if min_grad_2d > 0.0 and np.any(valid):
+        valid &= _min_gradient_2d(blocks) >= min_grad_2d
 
-    if min_grad_2d > 0.0 and np.any(valid_mask):
-        # Hitung struktur gradien 2D (eigenvalue terkecil dari matriks struktur gradien)
-        blocks_f = blocks.astype(np.float32)
-        gy = np.diff(blocks_f, axis=1)[:, :, :-1]
-        gx = np.diff(blocks_f, axis=2)[:, :-1, :]
-
-        j_yy = np.mean(gy * gy, axis=(1, 2))
-        j_xx = np.mean(gx * gx, axis=(1, 2))
-        j_yx = np.mean(gy * gx, axis=(1, 2))
-
-        trace = j_yy + j_xx
-        disc = np.sqrt(np.maximum(0.0, (j_yy - j_xx) ** 2 + 4.0 * (j_yx ** 2)))
-        lambda2 = 0.5 * (trace - disc)
-        grad_2d = np.sqrt(np.maximum(0.0, lambda2))
-
-        valid_mask &= (grad_2d >= min_grad_2d)
-
-    if not np.all(valid_mask):
-        blocks = blocks[valid_mask]
-        coords = coords[valid_mask]
-
+    if not np.all(valid):
+        blocks = blocks[valid]
+        coords = coords[valid]
     return blocks, coords
