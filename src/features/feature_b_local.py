@@ -14,6 +14,9 @@ def extract_feature_b_local(
     ``linspace(0, B - 1, κ)`` yang dipotong ke bilangan bulat, misalnya {0, 2, 4, 7}
     untuk B = 8 dan κ = 4.
 
+    Paper memakai κ = 4 (dimensi 16, sama dengan A dan DCT) dan σ = 1,0. Nilai σ tidak
+    punya acuan literatur dan dicatat sebagai keterbatasan.
+
     Args:
         blocks: Blok keabuan berdimensi (N, B, B).
         sigma: Simpangan baku kernel Gaussian.

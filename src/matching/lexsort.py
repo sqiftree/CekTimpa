@@ -18,6 +18,10 @@ def find_candidates(
     tetap dihitung pada fitur aslinya. Pasangan diterima bila jarak fiturnya paling
     besar ε dan jarak spasialnya paling kecil d_min.
 
+    Pencocokan leksikografis mengikuti Wandji dkk. (2013) dan Kaplan dkk. (2020). Paper
+    memakai K = B mengikuti Tn = b Wandji dkk. (2013), dan d_min dari kandidat {2B, 50}
+    (Wandji dkk., 2013; Christlein dkk., 2012).
+
     Args:
         features: Vektor fitur ``float32`` berdimensi (N, D).
         coords: Koordinat (y, x) blok berdimensi (N, 2).

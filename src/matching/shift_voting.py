@@ -37,6 +37,9 @@ def select_winners(
 ) -> tuple[list[tuple[int, int]], np.ndarray]:
     """Pilih vektor pergeseran yang didukung paling sedikit T pasangan.
 
+    Paper memilih T dari kandidat {⌈(B + 2)/2⌉, B + 2, 2(B + 2)}, yang diturunkan dari
+    Ts = b + 2 Wandji dkk. (2013).
+
     Args:
         candidates: Daftar ``((i, j), dy, dx)`` dari pencarian kandidat.
         coords: Koordinat (y, x) blok, dipakai filter kolinear.

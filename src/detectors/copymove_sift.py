@@ -211,6 +211,12 @@ def detect_copymove_sift(
     Mask menandai lingkungan keypoint inlier (lingkaran berjari-jari paling sedikit
     ``kp_radius`` atau setengah ukuran keypoint), bukan segmentasi objek penuh.
 
+    SIFT dengan 3 lapisan per oktaf dan σ = 1,6 mengikuti Lowe (2004); r paper dipilih
+    dari {0,6; 0,7; 0,8} di sekitar r = 0,8 Lowe (2004). Pencocokan memakai FLANN (Muja &
+    Lowe, 2009) dan verifikasi RANSAC (Fischler & Bolles, 1981). Ambang kontras 0,015 dan
+    ambang tepi 8 lebih longgar dari bawaan OpenCV (0,04; 10) agar keypoint muncul di
+    daerah berkontras rendah (Christlein dkk., 2012).
+
     Args:
         image: Citra RGB (H, W, 3) atau keabuan (H, W) bertipe ``uint8``.
         config: Parameter. Kunci utama: ``ratio_threshold``, ``min_inliers``,

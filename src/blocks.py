@@ -50,6 +50,11 @@ def extract_blocks(
     Blok dengan simpangan baku populasi di bawah ``min_std`` dibuang. Filter
     ``min_grad_2d`` (tensor struktur) tidak dipakai di paper.
 
+    Paper memakai s = 1 mengikuti Christlein dkk. (2012) dan Wandji dkk. (2013), B dari
+    kandidat {8, 16} (Kaplan dkk., 2020; Christlein dkk., 2012), dan τ_σ dari persentil
+    10 σ_X blok data penyetelan. Gagasan membuang blok datar mengikuti Christlein dkk.
+    (2012).
+
     Args:
         image_channel: Citra keabuan berdimensi (H, W).
         block_size: Sisi blok B.

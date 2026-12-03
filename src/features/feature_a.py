@@ -6,6 +6,9 @@ import numpy as np
 def extract_feature_a(blocks: np.ndarray, g_sub: int = 4) -> np.ndarray:
     """Bagi tiap blok menjadi grid J × J sub-blok, lalu ambil rerata intensitas tiap sub-blok.
 
+    Paper memakai J = 4 supaya A, GS, dan DCT sama-sama berdimensi 16 dan satu skala ε
+    bisa dibandingkan.
+
     Args:
         blocks: Blok keabuan berdimensi (N, B, B).
         g_sub: Jumlah sub-blok per sisi J; harus membagi B.

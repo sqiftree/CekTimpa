@@ -60,6 +60,9 @@ def build_detection_mask(
     lubang di dalam kontur luar, lalu buang komponen terhubung yang luasnya kurang
     dari ``area_min``.
 
+    Paper memakai A_min = 300 piksel, di bawah komponen ground truth terkecil (320 piksel)
+    pada data penyetelan. Gagasan luas minimum mengikuti Christlein dkk. (2012).
+
     Args:
         image_shape: Shape citra; hanya (H, W) yang dipakai.
         matched_pairs: Pasangan indeks blok ``(i, j)``.

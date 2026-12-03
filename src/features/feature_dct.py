@@ -20,7 +20,8 @@ def extract_feature_dct(
 
     Koefisien DC dilewati secara bawaan supaya fitur tidak berubah oleh pergeseran
     kecerahan aditif (selama tidak terjadi clipping). Koefisien dibagi B supaya
-    skalanya sebanding antarukuran blok.
+    skalanya sebanding antarukuran blok. Paper memakai n = 16 supaya dimensinya sama
+    dengan fitur A dan GS.
 
     Args:
         blocks: Blok keabuan persegi berdimensi (N, B, B).
