@@ -32,9 +32,9 @@ Aplikasi ini dirancang untuk mendeteksi manipulasi **Copy-Move**, yaitu tindakan
 *Mata Kuliah: Pengolahan Citra Digital*
 
 * **Yashif Victoriawan**
-* **Fairuz Alkhirza**
+* **Fairuz Al Khirza**
 * **Fadhil Rusadi**
-* **Andre**
+* **Andre Saputra**
 
 *(Catatan: Rincian pembagian peran dan modul akan disepakati dan diperbarui bersama oleh tim pengembang).*
 
