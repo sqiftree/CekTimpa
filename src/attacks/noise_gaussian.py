@@ -1,15 +1,17 @@
-"""Image degradation algorithm."""
+"""Serangan derau Gaussian aditif."""
+
 import numpy as np
-from typing import Optional
+
 
 def apply_gaussian_noise(
     image: np.ndarray,
     mean: float = 0.0,
     sigma: float = 10.0,
-    seed: Optional[int] = None,
+    seed: int | None = None,
 ) -> np.ndarray:
-    """
-    Menambahkan derau Gaussian additive: I_noisy = clip(I + N(mean, sigma^2), 0, 255).
+    """Tambahkan derau ``N(mean, sigma²)`` per piksel per kanal, lalu potong ke [0, 255].
+
+    Rujukan: paper eq:attack_noise.
     """
     rng = np.random.RandomState(seed)
     noise = rng.normal(mean, sigma, image.shape)

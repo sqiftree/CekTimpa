@@ -1,10 +1,12 @@
-"""Low-frequency 2D Fourier magnitude feature (C)."""
+"""Fitur C: magnitudo DFT 2D frekuensi rendah. Tidak dievaluasi di paper."""
+
 import numpy as np
 
-def extract_feature_c(blocks: np.ndarray, low_freq_l: int = 4, normalize: bool = False) -> np.ndarray:
-    """
-    Fitur C: Magnitudo DFT 2D frekuensi rendah |F(u,v)|.
-    """
+
+def extract_feature_c(
+    blocks: np.ndarray, low_freq_l: int = 4, normalize: bool = False
+) -> np.ndarray:
+    """Ambil magnitudo ``|F(u, v)|`` untuk 0 <= u, v < L dari DFT 2D tiap blok."""
     if not 1 <= low_freq_l <= blocks.shape[1]:
         raise ValueError("low_freq_l must be between 1 and block width")
     fft_blocks = np.fft.fft2(blocks.astype(np.float32))

@@ -1,14 +1,13 @@
-"""Image degradation algorithm."""
-import numpy as np
+"""Salinan lama dari `src/attacks/jpeg.py`. Tidak diimpor oleh kode mana pun."""
+
 import cv2
+import numpy as np
+
 
 def apply_jpeg_compression(image: np.ndarray, quality: int = 75) -> np.ndarray:
-    """
-    Menerapkan simulasi kompresi JPEG lossy dengan encode/decode in-memory.
-    quality: tingkat kualitas JPEG (1-100, semakin kecil semakin terkompresi).
-    """
+    """Kodekan lalu dekodekan citra sebagai JPEG di memori."""
     quality = max(1, min(100, int(quality)))
-    is_rgb = (image.ndim == 3)
+    is_rgb = image.ndim == 3
     bgr_img = cv2.cvtColor(image, cv2.COLOR_RGB2BGR) if is_rgb else image
 
     encode_param = [int(cv2.IMWRITE_JPEG_QUALITY), quality]

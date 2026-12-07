@@ -1,48 +1,61 @@
-"""Build and clean a binary detection mask."""
-from typing import Tuple, List
-import numpy as np
+"""Pembentukan dan pembersihan mask deteksi biner dari pasangan blok."""
+
+from collections.abc import Sequence
+
 import cv2
-def build_detection_mask(
-    image_shape: Tuple[int, int],
-    matched_pairs: List[Tuple[int, int]],
-    coords: np.ndarray,
-    block_size: int = 16,
-    area_min: int = 100
-) -> np.ndarray:
-    """
-    Membangun mask biner dari pasangan blok yang cocok, lalu membersihkannya
-    dengan operasi morfologi (closing, opening, hole filling, dan luas komponen minimum).
-    """
-    h, w = image_shape[:2]
-    mask = np.zeros((h, w), dtype=np.uint8)
+import numpy as np
 
-    if not matched_pairs:
-        return mask
 
-    # 1. Menandai piksel blok pasangan yang cocok
+def _paint_pairs(
+    mask: np.ndarray, matched_pairs: Sequence[Sequence[int]], coords: np.ndarray, block_size: int
+) -> None:
     for idx_a, idx_b in matched_pairs:
         ya, xa = coords[idx_a]
         yb, xb = coords[idx_b]
         mask[ya : ya + block_size, xa : xa + block_size] = 255
         mask[yb : yb + block_size, xb : xb + block_size] = 255
 
-    # 2. Morfologi: Closing (menutup celah antar blok yang berdekatan)
+
+def _close_and_open(mask: np.ndarray) -> np.ndarray:
+    """Closing 5 × 5 menyambung blok berdekatan, opening 3 × 3 membuang titik terisolasi."""
     k_close = cv2.getStructuringElement(cv2.MORPH_RECT, (5, 5))
     mask = cv2.morphologyEx(mask, cv2.MORPH_CLOSE, k_close)
-
-    # 3. Morfologi: Opening (membuang blok isolasi kecil)
     k_open = cv2.getStructuringElement(cv2.MORPH_RECT, (3, 3))
-    mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, k_open)
+    return cv2.morphologyEx(mask, cv2.MORPH_OPEN, k_open)
 
-    # 4. Hole Filling (mengisi rongga di dalam area yang terdeteksi)
+
+def _fill_holes(mask: np.ndarray) -> None:
     contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
     cv2.drawContours(mask, contours, -1, 255, -1)
 
-    # 5. Penapisan luas komponen minimum (Area Thresholding)
+
+def remove_small_components(mask: np.ndarray, area_min: int) -> np.ndarray:
+    """Buang komponen terhubung (konektivitas 8) yang luasnya kurang dari ``area_min``."""
     num_labels, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
     clean_mask = np.zeros_like(mask)
     for i in range(1, num_labels):
         if stats[i, cv2.CC_STAT_AREA] >= area_min:
             clean_mask[labels == i] = 255
-
     return clean_mask
+
+
+def build_detection_mask(
+    image_shape: tuple[int, ...],
+    matched_pairs: Sequence[Sequence[int]],
+    coords: np.ndarray,
+    block_size: int = 16,
+    area_min: int = 100,
+) -> np.ndarray:
+    """Tandai blok semua pasangan, lalu closing, opening, isi lubang, buang komponen kecil.
+
+    Rujukan: paper eq:morph_close, eq:morph_open, sec:post.
+    """
+    h, w = image_shape[:2]
+    mask = np.zeros((h, w), dtype=np.uint8)
+    if not matched_pairs:
+        return mask
+
+    _paint_pairs(mask, matched_pairs, coords, block_size)
+    mask = _close_and_open(mask)
+    _fill_holes(mask)
+    return remove_small_components(mask, area_min)

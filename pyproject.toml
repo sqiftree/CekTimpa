@@ -1,0 +1,40 @@
+[project]
+name = "cektimpa"
+version = "0.1.0"
+description = "Evaluasi fitur spasial dan frekuensi untuk deteksi pemalsuan copy-move berbasis blok"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+# Refactor ini hanya merapikan src/ dan uji emas. Aplikasi, eksperimen paper, dan
+# uji lama sengaja tidak ikut diformat supaya diff-nya tetap terbatas pada src/.
+include = ["src/**/*.py", "tests/golden/**/*.py", "tests/test_golden.py"]
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle
+    "W",   # pycodestyle (peringatan)
+    "F",   # pyflakes: impor dan variabel tak terpakai
+    "I",   # urutan impor
+    "B",   # bugbear
+    "UP",  # sintaks Python modern
+    "D",   # docstring
+    "N",   # penamaan
+    "SIM", # penyederhanaan
+]
+ignore = [
+    "D105",  # metode ajaib tidak perlu docstring
+    "D107",  # __init__ cukup didokumentasikan di kelasnya
+    "N803",  # nama argumen matematis seperti H dibiarkan
+    "N806",  # nama variabel matematis seperti H dibiarkan
+]
+
+[tool.ruff.lint.pydocstyle]
+convention = "google"
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["D103", "E402"]

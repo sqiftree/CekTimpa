@@ -1,6 +1,8 @@
-"""Bilateral spatial filter."""
-import numpy as np
+"""Filter bilateral. Tidak dievaluasi di paper."""
+
 import cv2
+import numpy as np
+
 
 def apply_bilateral_filter(
     image: np.ndarray,
@@ -8,12 +10,7 @@ def apply_bilateral_filter(
     sigma_color: float = 25.5,
     sigma_space: float = 1.0,
 ) -> np.ndarray:
-    """
-    Menerapkan Bilateral Filtering (Kaplan dkk., 2020).
-    Filter bilateral mempertimbangkan jarak spasial (sigma_space) dan perbedaan
-    intensitas spektral (sigma_color), sehingga menghaluskan derau pada area
-    homogen namun tetap mempertahankan ketajaman tepi batas objek.
-    """
+    """Haluskan citra dengan filter bilateral (Kaplan dkk., 2020)."""
     return cv2.bilateralFilter(
         image,
         d=int(d),

@@ -1,7 +1,12 @@
-"""Image preprocessing operations, kept in focused submodules."""
-from .grayscale import to_grayscale, rgb_to_hsi
-from .filters import (apply_prefilter, apply_bilateral_filter,
-                      compute_bilateral_multiscale_detail)
+"""Prapemrosesan citra: konversi keabuan dan prafilter spasial."""
 
-__all__ = ["to_grayscale", "rgb_to_hsi", "apply_prefilter",
-           "apply_bilateral_filter", "compute_bilateral_multiscale_detail"]
+from .filters import apply_bilateral_filter, apply_prefilter, compute_bilateral_multiscale_detail
+from .grayscale import rgb_to_hsi, to_grayscale
+
+__all__ = [
+    "to_grayscale",
+    "rgb_to_hsi",
+    "apply_prefilter",
+    "apply_bilateral_filter",
+    "compute_bilateral_multiscale_detail",
+]
