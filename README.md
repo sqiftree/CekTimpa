@@ -4,6 +4,109 @@ Kode untuk paper **"Evaluasi Kinerja Fitur Spasial dan Frekuensi untuk Deteksi P
 Berbasis Blok"** ([`docs/paper/`](docs/paper/)). Paper membandingkan tiga fitur blok, yaitu rerata
 sub-blok (A), sampel Gaussian (GS), dan koefisien DCT frekuensi rendah, dengan SIFT sebagai pembanding
 pada 200 set CoMoFoD. Seluruh metode memakai pengolahan citra konvensional, tanpa *deep learning*.
+# <p align="center">🔍 CekTimpa: Detektor Copy-Move</p>
+<p align="center">
+  <em>Deteksi COPY-MOVE: foto yang ditimpa potongan dari foto itu sendiri</em>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.9%2B-blue.svg" alt="Python Version" />
+  <img src="https://img.shields.io/badge/Framework-Streamlit-FF4B4B.svg" alt="Streamlit" />
+  <img src="https://img.shields.io/badge/Method-Pure%20PCD%20(Non--Deep%20Learning)-success.svg" alt="Pure PCD" />
+  <img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License" />
+</p>
+
+---
+
+## 📖 Ringkasan Proyek
+
+**CekTimpa** adalah aplikasi deteksi pemalsuan citra berbasis blok (*block-based copy-move forgery detection*) yang dibangun menggunakan konsep murni **Pengolahan Citra Digital (PCD)** dan matematika konvensional tanpa *deep learning*.
+
+Aplikasi ini dirancang untuk mendeteksi manipulasi **Copy-Move**, yaitu tindakan menyalin satu area pada foto lalu menempelkannya ke area lain pada foto yang sama untuk menduplikasi atau menyembunyikan objek tertentu.
+
+> [!IMPORTANT]
+> **Cakupan & Batasan Klaim Ilmiah:**
+> * CekTimpa **hanya** mendeteksi pemalsuan tipe **Copy-Move** (salin-tempel dalam satu citra yang sama).
+> * Sistem **tidak** dirancang untuk mendeteksi *splicing* (menempelkan objek dari foto lain), manipulasi teks/struk, hasil *inpainting* / generatif AI, maupun filter artistik.
+> * Luaran sistem berupa **"Terindikasi copy-move"** atau **"Tidak terindikasi copy-move"**. Status tidak terindikasi bukan jaminan mutlak bahwa citra 100% asli.
+
+---
+
+## 🧮 Metode & Materi Pengolahan Citra Digital
+
+Sistem bekerja melalui tahapan modular berbasis silabus PCD:
+1. **Representasi Blok & Neighborhood:** Citra dipartisi menjadi blok bertumpuk ukuran $B \times B$ ($16 \times 16$) dengan pergeseran *stride* $s$.
+2. **Metode yang tersedia pada dashboard:**
+   - **SIFT:** pencocokan keypoint dan verifikasi geometri RANSAC.
+   - **Fitur A:** rata-rata sub-blok (box filtering).
+   - **Fitur B:** Gaussian lowpass dan subsampling.
+   - **DCT:** koefisien kosinus frekuensi rendah.
+3. **Pencarian Pasangan & Voting Vektor Pergeseran:** Kuantisasi leksikografis, penapisan jarak spasial $D_{min}$, dan akumulasi vektor translasi $\vec{s} = \vec{p}_b - \vec{p}_a$ dengan ambang batas $T$.
+4. **Pasca-Pemrosesan Morfologi:** Pembersihan mask deteksi menggunakan operasi *Closing*, *Opening*, *Hole Filling*, serta *Boundary Extraction* ($\beta(A) = A - (A \ominus SE)$) untuk garis batas di UI.
+
+---
+
+## 📁 Struktur Repositori
+
+```text
+CekTimpa/
+├── Dockerfile                 # Konfigurasi container Docker multi-platform
+├── docker-compose.yml         # Orkestrasi container untuk WSL live-reload
+├── .dockerignore              # Pengecualian berkas image Docker
+├── requirements.txt           # Dependensi pustaka Python
+├── Makefile                   # Shortcut perintah praktis (make up, make test, dll.)
+├── README.md                  # Dokumentasi proyek
+├── .gitignore                 # Konfigurasi pengabaian berkas git
+├── data/
+│   ├── sources/               # Citra sumber asli
+│   └── benchmark/             # Dataset pemalsuan sintetis (forged, authentic, masks)
+├── src/
+│   ├── __init__.py
+│   ├── preprocessing/         # Grayscale, konversi RGB ke HSI, filter
+│   │   ├── grayscale.py
+│   │   └── filters.py
+│   ├── blocks.py              # Ekstraksi sliding window blok BxB
+│   ├── features/              # Satu modul per algoritma ekstraksi fitur
+│   │   ├── feature_a.py
+│   │   ├── feature_b.py
+│   │   ├── feature_c.py
+│   │   ├── feature_d.py
+│   │   ├── feature_dct.py
+│   │   └── feature_dct_bilateral.py
+│   ├── matching/              # Backend KD-Tree, lexsort, dan voting shift
+│   │   ├── kdtree.py
+│   │   ├── lexsort.py
+│   │   └── shift_voting.py
+│   ├── geometric/             # Estimator similarity dan homography
+│   ├── postprocess/           # Mask dan boundary
+│   ├── attacks/               # Satu modul per metode noise/degradasi
+│   ├── metrics/               # Metrik pixel, image, dan PSNR
+│   ├── utils/                 # Overlay dan garis pergeseran
+│   ├── detectors/
+│   │   ├── __init__.py
+│   │   ├── copymove_block.py  # Pipeline deteksi berbasis blok
+│   │   ├── block_features.py  # Pemilihan algoritma fitur
+│   │   └── keypoints.py       # Deteksi berbasis keypoint
+│   ├── forgery_generator.py   # Generator salin-tempel sintetis + ground truth
+│   ├── attacks.py             # Simulasi gangguan (noise, blur, gamma, histeq, JPEG)
+│   ├── metrics.py             # Evaluasi kuantitatif (P, R, F1 piksel, TPR, FPR, PSNR)
+│   └── utils.py               # Fungsi utilitas & visualisasi
+├── experiments/
+│   ├── __init__.py
+│   ├── make_benchmark.py      # Pembuatan dataset uji terstandarisasi
+│   ├── run_features.py        # Eksperimen 1: Komparasi fitur tanpa gangguan
+│   ├── run_params.py          # Eksperimen 2: Sensitivitas parameter (B, stride, Q, T)
+│   ├── run_noise_blur_jpeg.py # Eksperimen 3: Ketahanan terhadap noise, blur, & JPEG
+│   ├── run_intensity.py       # Eksperimen 4: Perubahan kontras & gamma
+│   ├── run_geometric.py       # Eksperimen 5: Ketahanan rotasi & skala (C vs D)
+│   ├── run_color.py           # Eksperimen 6: Perbandingan Grayscale vs RGB vs HSI
+│   ├── run_prefilter.py       # Eksperimen 7: Pengaruh pra-penapisan restorasi
+│   ├── make_figures.py        # Pembuatan grafik publikasi dari CSV
+│   └── results/               # Berkas luaran evaluasi empiris (*.csv)
+├── app/
+│   └── main.py                # Dashboard aplikasi interaktif Streamlit
+└── tests/                     # Pengujian unit otomatis (pytest)
+```
 
 ## Instalasi
 
@@ -161,8 +264,9 @@ menandai area sumber dan salinan; demo ini belum mewakili foto nyata.
 ## Tim
 
 Departemen Informatika, Universitas Sebelas Maret (UNS), mata kuliah Pengolahan Citra Digital:
-Yashif Victoriawan, Fairuz, Fadhil, Andre.
-
-## Lisensi
+- Yashif Victoriawan, 
+- Fairuz Siba Al Khirza, 
+- Fadhil Rusadi, 
+- Andre Saputra.
 
 MIT, untuk keperluan akademik dan penelitian.
